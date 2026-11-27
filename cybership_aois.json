@@ -1,0 +1,134 @@
+{
+ "refW": 3391,
+ "refH": 1402,
+ "aois": [
+  {
+   "name": "Overhead instrument strip",
+   "group": "Instruments",
+   "x0": 1485,
+   "y0": 246,
+   "x1": 1843,
+   "y1": 361
+  },
+  {
+   "name": "Compass repeater (ceiling)",
+   "group": "Instruments",
+   "x0": 1556,
+   "y0": 0,
+   "x1": 1750,
+   "y1": 139
+  },
+  {
+   "name": "Port radar",
+   "group": "Navigation displays",
+   "x0": 1056,
+   "y0": 649,
+   "x1": 1241,
+   "y1": 795
+  },
+  {
+   "name": "ECDIS",
+   "group": "Navigation displays",
+   "x0": 1280,
+   "y0": 641,
+   "x1": 1478,
+   "y1": 790
+  },
+  {
+   "name": "Central conning display",
+   "group": "Navigation displays",
+   "x0": 1560,
+   "y0": 644,
+   "x1": 1787,
+   "y1": 792
+  },
+  {
+   "name": "Starboard radar",
+   "group": "Navigation displays",
+   "x0": 1867,
+   "y0": 624,
+   "x1": 2075,
+   "y1": 780
+  },
+  {
+   "name": "Alarm / indicator panel",
+   "group": "Controls & panels",
+   "x0": 2102,
+   "y0": 638,
+   "x1": 2292,
+   "y1": 719
+  },
+  {
+   "name": "Forward window (centre)",
+   "group": "Outside view",
+   "x0": 1333,
+   "y0": 373,
+   "x1": 2007,
+   "y1": 614
+  },
+  {
+   "name": "Forward window (port)",
+   "group": "Outside view",
+   "x0": 1061,
+   "y0": 390,
+   "x1": 1319,
+   "y1": 634
+  },
+  {
+   "name": "Forward window (stbd)",
+   "group": "Outside view",
+   "x0": 2021,
+   "y0": 370,
+   "x1": 2272,
+   "y1": 631
+  },
+  {
+   "name": "Port side windows",
+   "group": "Outside view",
+   "x0": 0,
+   "y0": 400,
+   "x1": 1055,
+   "y1": 916
+  },
+  {
+   "name": "Starboard side windows",
+   "group": "Outside view",
+   "x0": 2280,
+   "y0": 332,
+   "x1": 3391,
+   "y1": 949
+  },
+  {
+   "name": "Steering & propulsion console",
+   "group": "Controls & panels",
+   "x0": 1394,
+   "y0": 827,
+   "x1": 2085,
+   "y1": 1139
+  },
+  {
+   "name": "Port desk (keyboard / VHF)",
+   "group": "Controls & panels",
+   "x0": 839,
+   "y0": 800,
+   "x1": 1394,
+   "y1": 924
+  },
+  {
+   "name": "Starboard desk",
+   "group": "Controls & panels",
+   "x0": 2085,
+   "y0": 771,
+   "x1": 2523,
+   "y1": 885
+  },
+  {
+   "name": "Helm wheel",
+   "group": "Controls & panels",
+   "x0": 1489,
+   "y0": 1207,
+   "x1": 1879,
+   "y1": 1360
+  }
+ ]
+}

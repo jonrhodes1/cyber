@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cyber-SHIP · Gaze comparison during the alarm</title>
+<style>
+:root{
+  --bg:#0d1117; --panel:#151b23; --panel2:#1b232d; --line:#2a3441; --text:#e6edf3; --muted:#8b98a7;
+  --accent:#e8eef5; --alarm:#ff4d4d;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{padding:18px 24px 6px;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px}
+header h1{font-size:19px;font-weight:650;margin:0;letter-spacing:.2px}
+header .sub{color:var(--muted);font-size:13px}
+main{padding:8px 24px 40px;max-width:1700px;margin:0 auto}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px}
+#stage{position:relative;padding:10px}
+#views{display:flex;flex-direction:column;gap:10px}
+.view{position:relative}
+.view canvas{display:block;width:100%;height:auto;border-radius:6px;cursor:crosshair}
+.view .tag{position:absolute;left:10px;top:8px;padding:3px 9px;border-radius:20px;font-size:12px;font-weight:600;background:rgba(0,0,0,.6);pointer-events:none}
+#transport{margin-top:12px;padding:12px 14px}
+.trow{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+button,select,input[type=text],input[type=number]{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:7px;padding:6px 10px;font:inherit}
+button{cursor:pointer}
+button:hover{border-color:#41505f}
+button.primary{background:#e8eef5;color:#0d1117;border-color:#e8eef5;font-weight:650;min-width:84px}
+button.on{background:#2b3b4d;border-color:#58708a}
+#clock{font-variant-numeric:tabular-nums;font-size:22px;font-weight:650;min-width:190px}
+#clock small{font-size:12px;color:var(--muted);font-weight:500;display:block;margin-top:-2px}
+#timeline{width:100%;height:auto;display:block;margin-top:10px;cursor:pointer;touch-action:none}
+.grid{display:grid;grid-template-columns:minmax(280px,360px) 1fr;gap:12px;margin-top:12px}
+@media (max-width:980px){.grid{grid-template-columns:1fr}}
+.pad{padding:14px 16px}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin:0 0 10px;font-weight:650}
+.ctl{display:grid;grid-template-columns:120px 1fr;align-items:center;gap:8px 10px;margin-bottom:14px}
+.ctl label{color:var(--muted);font-size:13px}
+.ctl input[type=range]{width:100%}
+.seg{display:flex;flex-wrap:wrap;gap:4px}
+.seg button{padding:4px 9px;font-size:13px}
+.chk{display:flex;gap:14px;flex-wrap:wrap;margin:4px 0 12px}
+.chk label{display:flex;gap:6px;align-items:center;font-size:13px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:right;font-size:13px;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--muted);font-weight:600;font-size:12px}
+td .bar{display:inline-block;height:8px;border-radius:2px;vertical-align:middle;margin-right:6px}
+td.name{display:flex;align-items:center;gap:8px}
+.sw{width:10px;height:10px;border-radius:2px;flex:none}
+tr.hl td{background:rgba(255,255,255,.04)}
+.plist{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.prow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--panel2)}
+.prow input[type=color]{width:32px;height:28px;border:none;background:none;padding:0}
+.prow .meta{color:var(--muted);font-size:12px;flex-basis:100%}
+.note{color:var(--muted);font-size:12px;margin:6px 0 0}
+.warn{color:#ffb86b}
+#uploadForm{display:none;margin-top:10px;padding:10px;border:1px dashed #58708a;border-radius:8px}
+#uploadForm .ctl{margin-bottom:8px}
+.aoilist{max-height:300px;overflow:auto;display:flex;flex-direction:column;gap:5px;margin:8px 0}
+.aoirow{display:grid;grid-template-columns:1fr 150px 30px;gap:6px}
+.aoirow input,.aoirow select{padding:4px 6px;font-size:12px}
+.aoirow button{padding:2px 0}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:12px;color:var(--muted)}
+.legend span{display:flex;align-items:center;gap:5px}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#e8eef5;color:#0d1117;padding:9px 14px;border-radius:8px;font-size:13px;max-width:min(680px,92vw);display:none;z-index:10;box-shadow:0 6px 24px #0008}
+#tip{position:fixed;pointer-events:none;background:#000c;border:1px solid #444;padding:4px 8px;border-radius:6px;font-size:12px;display:none;z-index:9}
+details summary{cursor:pointer;color:var(--muted);font-size:13px;margin-top:4px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Cyber-SHIP · gaze during the geohack alarm</h1>
+  <span class="sub" id="subtitle">NY/NJ Harbour container-ship scenario · gaze mapped onto the bridge reference image · time is measured from alarm onset</span>
+</header>
+<main>
+  <section class="card" id="stage"><div id="views"></div></section>
+
+  <section class="card" id="transport">
+    <div class="trow">
+      <button class="primary" id="play">▶ Play</button>
+      <button id="back">⟲ Start</button>
+      <div id="clock">Alarm +00:00.0<small id="clockAbs"></small></div>
+      <div class="seg" id="speedSeg"></div>
+      <div style="flex:1"></div>
+      <button id="snap" title="Save the current view as a PNG">Save PNG</button>
+      <button id="csvOut" title="Download AOI metrics up to the current time">Export AOI table</button>
+      <button id="csvCopy" title="Copy AOI metrics as CSV text">Copy AOI table</button>
+    </div>
+    <canvas id="timeline"></canvas>
+    <div class="legend" id="scarfLegend"></div>
+  </section>
+
+  <div class="grid">
+    <section class="card pad">
+      <h2>Display</h2>
+      <div class="ctl">
+        <label>View</label>
+        <div class="seg" id="viewSeg"></div>
+        <label>Heat builds</label>
+        <div class="seg" id="winSeg"></div>
+        <label>Accumulate from</label>
+        <div class="seg" id="fromSeg"></div>
+        <label>Heat scale</label>
+        <div class="seg" id="scaleSeg"></div>
+        <label>Spread (σ px)</label>
+        <input type="range" id="sigma" min="8" max="120" value="24">
+        <label>Contrast</label>
+        <input type="range" id="gamma" min="20" max="100" value="45">
+        <label>Heat opacity</label>
+        <input type="range" id="opacity" min="20" max="100" value="85">
+        <label>Image brightness</label>
+        <input type="range" id="dim" min="15" max="100" value="55">
+      </div>
+      <div class="chk">
+        <label><input type="checkbox" id="showAOI" checked> AOI boxes</label>
+        <label><input type="checkbox" id="showTrail" checked> Live gaze + 2 s trail</label>
+        <label><input type="checkbox" id="showHeat" checked> Heat</label>
+      </div>
+
+      <h2 style="margin-top:6px">Participants</h2>
+      <div class="plist" id="plist"></div>
+      <button id="addData">＋ Upload gaze CSV</button>
+      <button id="addImg">Replace reference image</button>
+      <input type="file" id="fileCSV" accept=".csv,text/csv" hidden>
+      <input type="file" id="fileImg" accept="image/*" hidden>
+      <div id="uploadForm">
+        <div class="ctl">
+          <label>File</label><span id="upName"></span>
+          <label>Label</label><input type="text" id="upLabel">
+          <label>Alarm onset (s)</label><input type="number" id="upOnset" step="0.1" value="0">
+          <label>Colour</label><input type="color" id="upColor" value="#7ee081">
+        </div>
+        <p class="note" id="upInfo"></p>
+        <button class="primary" id="upOk">Add</button> <button id="upCancel">Cancel</button>
+      </div>
+      <details>
+        <summary>CSV format for uploads</summary>
+        <p class="note">One row per gaze sample, coordinates in reference-image pixels. Header needs a time column (<code>t_rel_s</code> = seconds from alarm, or <code>t_s</code> / <code>timestamp [ns]</code> plus the alarm onset entered above) and <code>x_ref</code>, <code>y_ref</code>. Leave x and y empty where gaze could not be mapped. Pupil Cloud Reference Image Mapper columns (<code>gaze position in reference image x [px]</code>) are also recognised.</p>
+      </details>
+    </section>
+
+    <section class="card pad">
+      <h2>Areas of interest · up to the current time</h2>
+      <div id="tableWrap"></div>
+      <p class="note" id="tableNote"></p>
+      <details style="margin-top:10px">
+        <summary>Edit AOIs</summary>
+        <p class="note">Click <b>Draw AOI</b>, then drag a box on the image. Where boxes overlap, the smaller box wins.</p>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">
+          <button id="drawAOI">Draw AOI</button>
+          <button id="aoiExport">Export AOIs (JSON)</button>
+          <button id="aoiImport">Import AOIs</button>
+          <button id="aoiReset">Reset to default</button>
+          <input type="file" id="fileAOI" accept=".json" hidden>
+        </div>
+        <div class="aoilist" id="aoilist"></div>
+      </details>
+    </section>
+  </div>
+</main>
+<div id="tip"></div>
+<div id="toast" role="status"></div>
+
+<script>
+const EMBED = /*__EMBED__*/null;
+const REF_IMG_SRC = "/*__IMG__*/";
+</script>
+<script>
+(()=>{
+"use strict";
+// ---------- state ----------
+const GROUPS = {
+  "Navigation displays":"#4fd1a5",
+  "Instruments":"#ffd166",
+  "Alarm & controls":"#ef6f6c",
+  "Outside view":"#6aa9ff",
+  "Other":"#5b6675",
+  "Unmapped":"#262d36"
+};
+const S = {
+  refW: EMBED.refW, refH: EMBED.refH,
+  tMin: EMBED.tMin, tMax: EMBED.tMax,
+  t: EMBED.tMin, playing:false, speed:1,
+  view:"overlay", win:0, from:EMBED.tMin, scale:"grow-shared",
+  sigma:24, gamma:.45, opacity:.85, dim:.55,
+  showAOI:true, showTrail:true, showHeat:true,
+  parts:[], aois: JSON.parse(JSON.stringify(EMBED.aois)),
+  drawing:false, dragRect:null, hoverAOI:-1
+};
+const GS = 4; // heat grid downsample
+let GW = Math.ceil(S.refW/GS), GH = Math.ceil(S.refH/GS);
+const img = new Image();
+
+// ---------- helpers ----------
+const $ = id => document.getElementById(id);
+let toastT=0;function notify(m){const t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(toastT);toastT=setTimeout(()=>t.style.display="none",6000);}
+const hex2rgb = h => { const n=parseInt(h.slice(1),16); return [(n>>16)&255,(n>>8)&255,n&255]; };
+const fmt = t => { const s=t<0?"−":"+"; t=Math.abs(t); const m=Math.floor(t/60); return `${s}${String(m).padStart(2,"0")}:${(t-m*60).toFixed(1).padStart(4,"0")}`; };
+function lowerBound(a,v){let lo=0,hi=a.length;while(lo<hi){const m=(lo+hi)>>1;if(a[m]<v)lo=m+1;else hi=m;}return lo;}
+function upperBound(a,v){let lo=0,hi=a.length;while(lo<hi){const m=(lo+hi)>>1;if(a[m]<=v)lo=m+1;else hi=m;}return lo;}
+
+function makePart(label,color,t,x,y,meta){
+  const n=t.length, p={label,color,t:Float64Array.from(t),x:new Float32Array(n),y:new Float32Array(n),
+    valid:new Uint8Array(n),meta:meta||"",visible:true};
+  for(let i=0;i<n;i++){const xi=x[i],yi=y[i];const ok=xi!==null&&yi!==null&&xi!==""&&isFinite(xi)&&isFinite(yi);
+    p.valid[i]=ok?1:0;p.x[i]=ok?+xi:0;p.y[i]=ok?+yi:0;}
+  const d=[];for(let i=1;i<Math.min(n,400);i++)d.push(p.t[i]-p.t[i-1]);d.sort((a,b)=>a-b);
+  p.dt=d.length?d[d.length>>1]:0.1;
+  p.dens=new Float32Array(GW*GH); p.lo=0; p.hi=0; p.fullMax=1; p.aoi=new Int16Array(n);
+  return p;
+}
+
+// ---------- AOIs ----------
+let aoiOrder=[];
+function prepAOIs(){
+  aoiOrder=S.aois.map((a,i)=>i).sort((i,j)=>area(S.aois[i])-area(S.aois[j]));
+  S.parts.forEach(p=>{for(let i=0;i<p.t.length;i++)p.aoi[i]=p.valid[i]?hitAOI(p.x[i],p.y[i]):-2;});
+  renderAOIList(); renderTable(); drawTimeline();
+}
+function area(a){return Math.abs((a.x1-a.x0)*(a.y1-a.y0));}
+function hitAOI(x,y){for(const i of aoiOrder){const a=S.aois[i];if(x>=Math.min(a.x0,a.x1)&&x<=Math.max(a.x0,a.x1)&&y>=Math.min(a.y0,a.y1)&&y<=Math.max(a.y0,a.y1))return i;}return -1;}
+function aoiColor(k){return k===-2?GROUPS.Unmapped:k===-1?GROUPS.Other:(GROUPS[S.aois[k].group]||"#aaa");}
+
+// ---------- heat ----------
+let kernel=null,kr=0;
+function buildKernel(){
+  const sg=S.sigma/GS; kr=Math.ceil(sg*3); const w=2*kr+1; kernel=new Float32Array(w*w);
+  for(let j=-kr;j<=kr;j++)for(let i=-kr;i<=kr;i++)kernel[(j+kr)*w+i+kr]=Math.exp(-(i*i+j*j)/(2*sg*sg));
+}
+function splat(d,x,y,s){
+  const cx=Math.round(x/GS),cy=Math.round(y/GS),w=2*kr+1;
+  const x0=Math.max(0,cx-kr),x1=Math.min(GW-1,cx+kr),y0=Math.max(0,cy-kr),y1=Math.min(GH-1,cy+kr);
+  for(let yy=y0;yy<=y1;yy++){const ko=(yy-cy+kr)*w-cx+kr,ro=yy*GW;for(let xx=x0;xx<=x1;xx++)d[ro+xx]+=s*kernel[ko+xx];}
+}
+function rangeFor(p){
+  const hi=upperBound(p.t,S.t);
+  const lo=S.win>0?lowerBound(p.t,Math.max(S.from,S.t-S.win)):lowerBound(p.t,S.from);
+  return [lo,Math.max(lo,hi)];
+}
+function updateDensity(p){
+  const [lo,hi]=rangeFor(p);
+  if(lo>=p.lo&&hi>=p.hi&&lo<=p.hi){
+    for(let i=p.hi;i<hi;i++)if(p.valid[i])splat(p.dens,p.x[i],p.y[i],1);
+    for(let i=p.lo;i<lo;i++)if(p.valid[i])splat(p.dens,p.x[i],p.y[i],-1);
+  }else{
+    p.dens.fill(0);
+    for(let i=lo;i<hi;i++)if(p.valid[i])splat(p.dens,p.x[i],p.y[i],1);
+  }
+  p.lo=lo;p.hi=hi;
+}
+function computeFullMax(){
+  // max density for a full run (or the peak rolling window) so heat visibly grows
+  for(const p of S.parts){
+    const d=new Float32Array(GW*GH);
+    if(S.win>0){ // approximate peak rolling-window max by sampling windows
+      let m=1e-6;for(let t=S.from;t<=S.tMax;t+=S.win/2){d.fill(0);
+        const lo=lowerBound(p.t,t),hi=upperBound(p.t,t+S.win);
+        for(let i=lo;i<hi;i++)if(p.valid[i])splat(d,p.x[i],p.y[i],1);
+        for(let k=0;k<d.length;k++)if(d[k]>m)m=d[k];}
+      p.fullMax=m;
+    }else{
+      const lo=lowerBound(p.t,S.from);for(let i=lo;i<p.t.length;i++)if(p.valid[i])splat(d,p.x[i],p.y[i],1);
+      let m=1e-6;for(let k=0;k<d.length;k++)if(d[k]>m)m=d[k];p.fullMax=m;
+    }
+  }
+}
+function resetHeat(){buildKernel();S.parts.forEach(p=>{p.lo=0;p.hi=0;p.dens.fill(0);});computeFullMax();}
+
+// ---------- views ----------
+let views=[];
+function buildViews(){
+  const box=$("views");box.innerHTML="";views=[];
+  const list=S.view==="overlay"?[null]:S.parts.filter(p=>p.visible);
+  for(const p of list){
+    const wrap=document.createElement("div");wrap.className="view";
+    const c=document.createElement("canvas");wrap.appendChild(c);
+    const tag=document.createElement("div");tag.className="tag";
+    if(p){tag.textContent=p.label;tag.style.color=p.color;}else{
+      tag.innerHTML=S.parts.filter(q=>q.visible).map(q=>`<span style="color:${q.color}">● ${q.label}</span>`).join("&nbsp;&nbsp;");}
+    wrap.appendChild(tag);box.appendChild(wrap);
+    const v={canvas:c,ctx:c.getContext("2d"),parts:p?[p]:null,heat:document.createElement("canvas")};
+    v.heat.width=GW;v.heat.height=GH;v.hctx=v.heat.getContext("2d");v.hdata=v.hctx.createImageData(GW,GH);
+    attachPointer(v);views.push(v);
+  }
+  sizeViews();
+}
+function sizeViews(){
+  const dpr=Math.min(2,window.devicePixelRatio||1);
+  for(const v of views){const w=v.canvas.clientWidth||1200;v.canvas.width=Math.round(w*dpr);v.canvas.height=Math.round(w*dpr*S.refH/S.refW);}
+  const tl=$("timeline"),w=tl.clientWidth||1200;tl.width=Math.round(w*dpr);
+  tl.height=Math.round((46+26*Math.max(1,S.parts.filter(p=>p.visible).length))*dpr);
+  drawAll();
+}
+
+function colourHeat(v){
+  const parts=v.parts||S.parts.filter(p=>p.visible);
+  const D=v.hdata.data;D.fill(0);
+  if(!S.showHeat||!parts.length){v.hctx.putImageData(v.hdata,0,0);return;}
+  const shared=Math.max(...parts.map(p=>p.fullMax));
+  const norms=parts.map(p=>{
+    if(S.scale==="relative"){let m=1e-6;for(let k=0;k<p.dens.length;k++)if(p.dens[k]>m)m=p.dens[k];return m;}
+    return S.scale==="grow-shared"?shared:p.fullMax;});
+  const cols=parts.map(p=>hex2rgb(p.color)),g=S.gamma,op=S.opacity,single=parts.length===1;
+  const n=GW*GH;
+  for(let k=0;k<n;k++){
+    let sw=0,r=0,gg=0,b=0,mx=0;
+    for(let j=0;j<parts.length;j++){let d=parts[j].dens[k];if(d<=0)continue;d=Math.min(1,Math.pow(d/norms[j],g));
+      if(d<0.04)continue;sw+=d;r+=d*cols[j][0];gg+=d*cols[j][1];b+=d*cols[j][2];if(d>mx)mx=d;}
+    if(sw===0)continue;
+    r/=sw;gg/=sw;b/=sw;
+    // hot core lightens towards white
+    const wcore=Math.max(0,(mx-0.7)/0.3)*0.65;
+    r+= (255-r)*wcore; gg+=(255-gg)*wcore; b+=(255-b)*wcore;
+    const o=k*4;D[o]=r;D[o+1]=gg;D[o+2]=b;D[o+3]=255*op*Math.min(1,0.12+mx*1.35);
+  }
+  v.hctx.putImageData(v.hdata,0,0);
+}
+
+function drawView(v){
+  const c=v.canvas,ctx=v.ctx,W=c.width,H=c.height,sx=W/S.refW,sy=H/S.refH;
+  ctx.fillStyle="#000";ctx.fillRect(0,0,W,H);
+  if(img.complete&&img.naturalWidth){ctx.globalAlpha=S.dim;ctx.drawImage(img,0,0,W,H);ctx.globalAlpha=1;}
+  colourHeat(v);
+  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";
+  ctx.drawImage(v.heat,0,0,GW*GS*sx,GH*GS*sy);
+  // AOIs
+  if(S.showAOI){
+    ctx.lineWidth=Math.max(1,W/1400);ctx.font=`${Math.max(10,Math.round(W/150))}px system-ui,sans-serif`;
+    S.aois.forEach((a,i)=>{
+      const x=Math.min(a.x0,a.x1)*sx,y=Math.min(a.y0,a.y1)*sy,w=Math.abs(a.x1-a.x0)*sx,h=Math.abs(a.y1-a.y0)*sy;
+      const col=GROUPS[a.group]||"#aaa";ctx.strokeStyle=col;ctx.globalAlpha=i===S.hoverAOI?1:.7;
+      ctx.setLineDash(i===S.hoverAOI?[]:[6,4]);ctx.strokeRect(x,y,w,h);ctx.setLineDash([]);
+      ctx.fillStyle="rgba(0,0,0,.55)";const tw=ctx.measureText(a.name).width;ctx.fillRect(x+2,y+2,tw+8,parseInt(ctx.font)+6);
+      ctx.fillStyle=col;ctx.fillText(a.name,x+6,y+parseInt(ctx.font)+3);ctx.globalAlpha=1;});
+  }
+  // live gaze + trail
+  if(S.showTrail){
+    for(const p of (v.parts||S.parts.filter(q=>q.visible))){
+      const hi=upperBound(p.t,S.t),lo=lowerBound(p.t,S.t-2);
+      ctx.strokeStyle=p.color;ctx.lineWidth=Math.max(1.5,W/900);
+      let prev=null;
+      for(let i=lo;i<hi;i++){if(!p.valid[i]){prev=null;continue;}
+        const x=p.x[i]*sx,y=p.y[i]*sy;ctx.globalAlpha=0.15+0.75*(1-(S.t-p.t[i])/2);
+        if(prev){ctx.beginPath();ctx.moveTo(prev[0],prev[1]);ctx.lineTo(x,y);ctx.stroke();}prev=[x,y];}
+      ctx.globalAlpha=1;
+      const i=hi-1;
+      if(i>=0&&S.t-p.t[i]<0.3&&p.valid[i]){const x=p.x[i]*sx,y=p.y[i]*sy,r=Math.max(7,W/110);
+        ctx.lineWidth=Math.max(2.5,W/500);ctx.strokeStyle="#000";ctx.beginPath();ctx.arc(x,y,r+1.5,0,7);ctx.stroke();
+        ctx.strokeStyle=p.color;ctx.lineWidth=Math.max(2,W/650);ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.stroke();}
+    }
+  }
+  if(S.dragRect){const d=S.dragRect;ctx.strokeStyle="#fff";ctx.setLineDash([4,3]);ctx.lineWidth=2;
+    ctx.strokeRect(Math.min(d.x0,d.x1)*sx,Math.min(d.y0,d.y1)*sy,Math.abs(d.x1-d.x0)*sx,Math.abs(d.y1-d.y0)*sy);ctx.setLineDash([]);}
+  // alarm flash
+  if(S.t>=0&&S.t<150&&Math.floor(S.t*2)%2===0&&EMBED.alarmBanner){
+    ctx.fillStyle="rgba(255,60,60,.9)";const fs=Math.max(11,Math.round(W/110));ctx.font=`700 ${fs}px system-ui`;
+    const txt="ALARM ACTIVE";const tw=ctx.measureText(txt).width;ctx.fillRect(W-tw-26,10,tw+16,fs+10);
+    ctx.fillStyle="#fff";ctx.fillText(txt,W-tw-18,10+fs+2);}
+}
+
+// ---------- timeline / scarf ----------
+const TL={left:110,right:16};
+function drawTimeline(){
+  const c=$("timeline"),ctx=c.getContext("2d"),dpr=c.width/(c.clientWidth||1),W=c.width,H=c.height;
+  ctx.clearRect(0,0,W,H);ctx.save();ctx.scale(dpr,dpr);
+  const w=W/dpr,L=TL.left,R=w-TL.right,span=S.tMax-S.tMin,X=t=>L+(t-S.tMin)/span*(R-L);
+  const vis=S.parts.filter(p=>p.visible);
+  ctx.font="12px system-ui,sans-serif";ctx.textBaseline="middle";
+  // axis
+  ctx.fillStyle="#8b98a7";
+  for(let t=Math.ceil(S.tMin/15)*15;t<=S.tMax;t+=15){const x=X(t);ctx.fillRect(x,16,1,4);ctx.textAlign="center";ctx.fillText(t===0?"0":(t>0?"+":"")+t+"s",x,9);}
+  // window shading (alarm period)
+  ctx.fillStyle="rgba(255,77,77,.08)";ctx.fillRect(X(0),20,X(Math.min(150,S.tMax))-X(0),26*vis.length+8);
+  vis.forEach((p,r)=>{
+    const y=24+r*26;ctx.fillStyle=p.color;ctx.textAlign="left";ctx.fillText(p.label,4,y+10);
+    ctx.fillStyle="#1d242e";ctx.fillRect(L,y,R-L,20);
+    for(let i=0;i<p.t.length;i++){const x0=X(p.t[i]),x1=X(p.t[i]+p.dt);ctx.fillStyle=aoiColor(p.aoi[i]);ctx.fillRect(x0,y,Math.max(1,x1-x0+.5),20);}
+    if(S.hoverAOI>=0){ctx.fillStyle="#fff";for(let i=0;i<p.t.length;i++)if(p.aoi[i]===S.hoverAOI){ctx.fillRect(X(p.t[i]),y+20,Math.max(1,X(p.t[i]+p.dt)-X(p.t[i])),3);}}
+  });
+  // accumulate-from marker
+  ctx.fillStyle="rgba(255,255,255,.35)";ctx.fillRect(X(S.from),18,1.5,26*vis.length+10);
+  // alarm line
+  ctx.fillStyle=getComputedStyle(document.body).getPropertyValue("--alarm");ctx.fillRect(X(0)-1,14,2,26*vis.length+14);
+  ctx.textAlign="left";ctx.fillText("alarm",X(0)+4,26*vis.length+34);
+  // playhead
+  const px=X(S.t);ctx.fillStyle="#fff";ctx.fillRect(px-1,12,2,26*vis.length+18);
+  ctx.beginPath();ctx.moveTo(px-6,10);ctx.lineTo(px+6,10);ctx.lineTo(px,17);ctx.fill();
+  ctx.restore();
+}
+function legend(){
+  $("scarfLegend").innerHTML=Object.entries(GROUPS).map(([k,c])=>`<span><i class="sw" style="background:${c}"></i>${k}</span>`).join("")+
+   `<span style="margin-left:auto">Strip = which AOI each gaze sample landed in. Drag or click to scrub · Space play/pause · ←/→ 1 s</span>`;
+}
+function tlSeek(e){const c=$("timeline"),r=c.getBoundingClientRect();const L=TL.left,R=r.width-TL.right;
+  const t=S.tMin+(e.clientX-r.left-L)/(R-L)*(S.tMax-S.tMin);setTime(Math.max(S.tMin,Math.min(S.tMax,t)));}
+(function(){const c=$("timeline");let down=false;
+  c.addEventListener("pointerdown",e=>{down=true;c.setPointerCapture(e.pointerId);tlSeek(e);});
+  c.addEventListener("pointermove",e=>{if(down)tlSeek(e);});
+  c.addEventListener("pointerup",()=>down=false);})();
+
+// ---------- table ----------
+function renderTable(){
+  const vis=S.parts.filter(p=>p.visible);if(!vis.length){$("tableWrap").innerHTML="";return;}
+  const rows=S.aois.map((a,i)=>({i,name:a.name,group:a.group}));rows.push({i:-1,name:"Other (no AOI)",group:"Other"});
+  const stats=vis.map(p=>{const [lo,hi]=rangeFor(p);const cnt=new Map();let mapped=0,total=hi-lo;
+    for(let k=lo;k<hi;k++){const a=p.aoi[k];if(a===-2)continue;mapped++;cnt.set(a,(cnt.get(a)||0)+1);}
+    const first=new Map();const s0=lowerBound(p.t,0),s1=upperBound(p.t,S.t);
+    for(let k=s0;k<s1;k++){const a=p.aoi[k];if(a>=0&&!first.has(a))first.set(a,p.t[k]);}
+    return {cnt,mapped,total,first,dt:p.dt};});
+  let h=`<table><thead><tr><th>AOI</th>${vis.map(p=>`<th style="color:${p.color}">${p.label} dwell</th>`).join("")}${vis.map(p=>`<th style="color:${p.color}" title="First gaze sample in this AOI after alarm onset">${p.label} 1st look</th>`).join("")}</tr></thead><tbody>`;
+  for(const r of rows){
+    h+=`<tr data-aoi="${r.i}" class="${r.i===S.hoverAOI&&r.i>=0?"hl":""}"><td class="name"><i class="sw" style="background:${GROUPS[r.group]||"#aaa"}"></i>${r.name}</td>`;
+    vis.forEach((p,j)=>{const s=stats[j],c=s.cnt.get(r.i)||0,pc=s.mapped?100*c/s.mapped:0;
+      h+=`<td><span class="bar" style="width:${Math.round(pc*0.9)}px;background:${p.color}"></span>${pc.toFixed(1)}% <span style="color:var(--muted)">${(c*s.dt).toFixed(1)}s</span></td>`;});
+    vis.forEach((p,j)=>{const f=stats[j].first.get(r.i);h+=`<td>${r.i<0?"":f===undefined?"–":"+"+f.toFixed(1)+"s"}</td>`;});
+    h+="</tr>";
+  }
+  h+="</tbody></table>";$("tableWrap").innerHTML=h;
+  $("tableNote").innerHTML=vis.map((p,j)=>{const s=stats[j];const pc=s.total?100*s.mapped/s.total:0;
+    return `<span style="color:${p.color}">${p.label}</span>: ${s.mapped} of ${s.total} samples mapped (${pc.toFixed(0)}%)`;}).join(" · ")+
+    ` · Dwell % is of mapped samples in the current range. 1st look counts from alarm onset.`;
+  $("tableWrap").querySelectorAll("tr[data-aoi]").forEach(tr=>{
+    tr.addEventListener("mouseenter",()=>{S.hoverAOI=+tr.dataset.aoi;drawAll(false);});
+    tr.addEventListener("mouseleave",()=>{S.hoverAOI=-1;drawAll(false);});});
+}
+
+// ---------- participants UI ----------
+function renderParts(){
+  $("plist").innerHTML="";
+  S.parts.forEach((p,i)=>{const d=document.createElement("div");d.className="prow";
+    d.innerHTML=`<input type="checkbox" ${p.visible?"checked":""} title="Show"><input type="color" value="${p.color}"><input type="text" value="${p.label}" style="flex:1;min-width:80px"><button title="Remove">✕</button><div class="meta">${p.meta}</div>`;
+    const [cb,col,txt,rm]=d.querySelectorAll("input,button");
+    cb.onchange=()=>{p.visible=cb.checked;rebuild();};
+    col.oninput=()=>{p.color=col.value;rebuild(false);};
+    txt.onchange=()=>{p.label=txt.value;rebuild(false);};
+    rm.onclick=()=>{S.parts.splice(i,1);rebuild();};
+    $("plist").appendChild(d);});
+}
+function rebuild(heat=true){if(heat)resetHeat();renderParts();buildViews();prepAOIs();drawAll();}
+
+// ---------- AOI list editor ----------
+function renderAOIList(){
+  const box=$("aoilist");box.innerHTML="";
+  S.aois.forEach((a,i)=>{const r=document.createElement("div");r.className="aoirow";
+    r.innerHTML=`<input type="text" value="${a.name.replace(/"/g,"&quot;")}"><select>${Object.keys(GROUPS).filter(g=>g!=="Other"&&g!=="Unmapped").map(g=>`<option ${g===a.group?"selected":""}>${g}</option>`).join("")}</select><button title="Delete">✕</button>`;
+    const [nm,gr,del]=r.querySelectorAll("input,select,button");
+    nm.onchange=()=>{a.name=nm.value;prepAOIs();drawAll(false);};
+    gr.onchange=()=>{a.group=gr.value;prepAOIs();drawAll(false);};
+    del.onclick=()=>{S.aois.splice(i,1);prepAOIs();drawAll(false);};
+    r.onmouseenter=()=>{S.hoverAOI=i;drawAll(false);};r.onmouseleave=()=>{S.hoverAOI=-1;drawAll(false);};
+    box.appendChild(r);});
+}
+function attachPointer(v){
+  const toRef=e=>{const r=v.canvas.getBoundingClientRect();return [(e.clientX-r.left)/r.width*S.refW,(e.clientY-r.top)/r.height*S.refH];};
+  v.canvas.addEventListener("pointerdown",e=>{if(!S.drawing)return;const [x,y]=toRef(e);S.dragRect={x0:x,y0:y,x1:x,y1:y};v.canvas.setPointerCapture(e.pointerId);});
+  v.canvas.addEventListener("pointermove",e=>{const [x,y]=toRef(e);
+    if(S.dragRect){S.dragRect.x1=x;S.dragRect.y1=y;drawAll(false);return;}
+    const k=hitAOI(x,y);const tip=$("tip");
+    if(S.showAOI&&k>=0){tip.style.display="block";tip.style.left=e.clientX+12+"px";tip.style.top=e.clientY+12+"px";tip.textContent=S.aois[k].name;}
+    else tip.style.display="none";});
+  v.canvas.addEventListener("pointerleave",()=>$("tip").style.display="none");
+  v.canvas.addEventListener("pointerup",()=>{if(!S.dragRect)return;const d=S.dragRect;S.dragRect=null;
+    if(Math.abs(d.x1-d.x0)>15&&Math.abs(d.y1-d.y0)>15){
+      S.aois.push({name:"New AOI "+(S.aois.length+1),group:"Navigation displays",x0:Math.round(Math.min(d.x0,d.x1)),y0:Math.round(Math.min(d.y0,d.y1)),x1:Math.round(Math.max(d.x0,d.x1)),y1:Math.round(Math.max(d.y0,d.y1))});
+      prepAOIs();}
+    S.drawing=false;$("drawAOI").classList.remove("on");drawAll(false);});
+}
+
+// ---------- controls ----------
+function seg(id,opts,get,set){const box=$(id);box.innerHTML="";
+  opts.forEach(([v,l])=>{const b=document.createElement("button");b.textContent=l;if(get()===v)b.classList.add("on");
+    b.onclick=()=>{set(v);seg(id,opts,get,set);};box.appendChild(b);});}
+function initControls(){
+  seg("speedSeg",[[.5,"½×"],[1,"1×"],[2,"2×"],[5,"5×"],[10,"10×"]],()=>S.speed,v=>S.speed=v);
+  seg("viewSeg",[["overlay","Overlay"],["split","One per person"]],()=>S.view,v=>{S.view=v;buildViews();});
+  seg("winSeg",[[0,"Cumulative"],[5,"Last 5 s"],[10,"Last 10 s"],[30,"Last 30 s"]],()=>S.win,v=>{S.win=v;resetHeat();drawAll();});
+  seg("fromSeg",[[S.tMin,`${S.tMin} s`],[0,"Alarm (0 s)"]],()=>S.from,v=>{S.from=v;resetHeat();drawAll();});
+  seg("scaleSeg",[["grow-shared","Grows · shared"],["grow-own","Grows · per person"],["relative","Relative to now"]],()=>S.scale,v=>{S.scale=v;drawAll(false);});
+  $("sigma").oninput=e=>{S.sigma=+e.target.value;resetHeat();drawAll();};
+  $("gamma").oninput=e=>{S.gamma=e.target.value/100;drawAll(false);};
+  $("opacity").oninput=e=>{S.opacity=e.target.value/100;drawAll(false);};
+  $("dim").oninput=e=>{S.dim=e.target.value/100;drawAll(false);};
+  $("showAOI").onchange=e=>{S.showAOI=e.target.checked;drawAll(false);};
+  $("showTrail").onchange=e=>{S.showTrail=e.target.checked;drawAll(false);};
+  $("showHeat").onchange=e=>{S.showHeat=e.target.checked;drawAll(false);};
+  $("play").onclick=togglePlay;
+  $("back").onclick=()=>setTime(S.from);
+  $("drawAOI").onclick=()=>{S.drawing=!S.drawing;$("drawAOI").classList.toggle("on",S.drawing);};
+  $("aoiReset").onclick=()=>{S.aois=JSON.parse(JSON.stringify(EMBED.aois));prepAOIs();drawAll(false);};
+  $("aoiExport").onclick=()=>download("cybership_aois.json",JSON.stringify({refW:S.refW,refH:S.refH,aois:S.aois},null,1),"application/json");
+  $("aoiImport").onclick=()=>$("fileAOI").click();
+  $("fileAOI").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());S.aois=j.aois||j;prepAOIs();drawAll(false);}catch(err){notify("Could not read AOI JSON: "+err.message);}e.target.value="";};
+  $("snap").onclick=snapshot;
+  $("csvOut").onclick=exportTable;
+  $("csvCopy").onclick=copyTable;
+  $("addImg").onclick=()=>$("fileImg").click();
+  $("fileImg").onchange=e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f);
+    const im2=new Image();im2.onload=()=>{if(Math.abs(im2.naturalWidth/im2.naturalHeight-S.refW/S.refH)>0.02)
+      notify(`Heads up: this image is ${im2.naturalWidth}×${im2.naturalHeight}. Gaze coordinates assume ${S.refW}×${S.refH}, so points will be stretched to fit.`);
+      img.src=u;};im2.src=u;e.target.value="";};
+  $("addData").onclick=()=>$("fileCSV").click();
+  $("fileCSV").onchange=onCSV;
+  $("upCancel").onclick=()=>{$("uploadForm").style.display="none";pending=null;};
+  $("upOk").onclick=commitUpload;
+  window.addEventListener("keydown",e=>{if(e.target.tagName==="INPUT")return;
+    if(e.code==="Space"){e.preventDefault();togglePlay();}
+    if(e.code==="ArrowRight")setTime(Math.min(S.tMax,S.t+1));
+    if(e.code==="ArrowLeft")setTime(Math.max(S.tMin,S.t-1));});
+  window.addEventListener("resize",()=>sizeViews());
+}
+
+// ---------- CSV upload ----------
+let pending=null;
+function parseCSV(txt){const lines=txt.replace(/\r/g,"").split("\n").filter(l=>l.trim().length);
+  const split=l=>{const out=[];let cur="",q=false;for(const ch of l){if(ch==='"'){q=!q;continue;}if(ch===","&&!q){out.push(cur);cur="";}else cur+=ch;}out.push(cur);return out;};
+  const head=split(lines[0]).map(h=>h.trim());return {head,rows:lines.slice(1).map(split)};}
+function findCol(head,cands){const lh=head.map(h=>h.toLowerCase());
+  for(const c of cands){const i=lh.indexOf(c);if(i>=0)return i;}
+  for(const c of cands){const i=lh.findIndex(h=>h.includes(c));if(i>=0)return i;}return -1;}
+async function onCSV(e){const f=e.target.files[0];e.target.value="";if(!f)return;
+  const {head,rows}=parseCSV(await f.text());
+  const it=findCol(head,["t_rel_s","t_rel","t_s","time_s","timestamp [ns]","timestamp","time","t"]);
+  const ix=findCol(head,["x_ref","rx","gaze position in reference image x [px]","reference image x","fixation x [px]","x"]);
+  const iy=findCol(head,["y_ref","ry","gaze position in reference image y [px]","reference image y","fixation y [px]","y"]);
+  const idet=findCol(head,["gaze detected in reference image","fixation detected in reference image"]);
+  if(it<0||ix<0||iy<0){notify("Could not find time / x / y columns. Found: "+head.join(", "));return;}
+  const isNs=/\[ns\]/i.test(head[it]);const isRel=/rel/i.test(head[it]);
+  let t=rows.map(r=>parseFloat(r[it]));if(isNs){const t0=t[0];t=t.map(v=>(v-t0)/1e9);}
+  const ok=r=>idet<0||/true|1/i.test(r[idet]);
+  const x=rows.map(r=>ok(r)&&r[ix]!==""?parseFloat(r[ix]):null),y=rows.map(r=>ok(r)&&r[iy]!==""?parseFloat(r[iy]):null);
+  pending={t,x,y,name:f.name};
+  $("upName").textContent=f.name;$("upLabel").value=f.name.replace(/\.csv$/i,"").replace(/_mapped.*$/,"");
+  $("upOnset").value=isRel?0:"";
+  const pal=["#7ee081","#c792ea","#ffd166","#f78fb3","#5ad1e8"];$("upColor").value=pal[S.parts.length%pal.length];
+  $("upInfo").innerHTML=`${rows.length} rows · time column “${head[it]}”${isNs?" (ns, converted to seconds from first sample)":""} · x “${head[ix]}”, y “${head[iy]}”. `+
+    (isRel?"Times are already relative to the alarm.":"<span class='warn'>Enter when the alarm sounded, in this file's seconds.</span>");
+  $("uploadForm").style.display="block";}
+function commitUpload(){if(!pending)return;const on=parseFloat($("upOnset").value);
+  if(!isFinite(on)){notify("Please enter the alarm onset in seconds.");return;}
+  const idx=pending.t.map((v,i)=>i).filter(i=>isFinite(pending.t[i])).sort((a,b)=>pending.t[a]-pending.t[b]);
+  const t=idx.map(i=>pending.t[i]-on),x=idx.map(i=>pending.x[i]),y=idx.map(i=>pending.y[i]);
+  const p=makePart($("upLabel").value||pending.name,$("upColor").value,t,x,y,`Uploaded: ${pending.name}`);
+  S.parts.push(p);S.tMin=Math.min(S.tMin,Math.floor(t[0]));S.tMax=Math.max(S.tMax,Math.ceil(t[t.length-1]));
+  $("uploadForm").style.display="none";pending=null;rebuild();}
+
+// ---------- export ----------
+function download(name,data,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);}
+function snapshot(){const vs=views.map(v=>v.canvas);const W=vs[0].width,H=vs.reduce((s,c)=>s+c.height,0)+$("timeline").height;
+  const c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");let y=0;
+  for(const v of vs){x.drawImage(v,0,y);y+=v.height;}x.fillStyle="#0d1117";x.fillRect(0,y,W,$("timeline").height);x.drawImage($("timeline"),0,y,W,$("timeline").height);
+  x.fillStyle="#fff";x.font=`600 ${Math.round(W/80)}px system-ui`;x.fillText("Alarm "+fmt(S.t),16,Math.round(W/60)+8);
+  c.toBlob(b=>{const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=`cybership_gaze_alarm${fmt(S.t).replace(/[:.]/g,"-")}.png`;a.click();notify("If nothing downloaded, this viewer blocks downloads. The HTML file in your folder saves PNGs.");});}
+function tableCSV(){const vis=S.parts.filter(p=>p.visible);let out="participant,aoi,group,samples,dwell_s,dwell_pct_of_mapped,first_look_s_after_alarm,range_start_s,range_end_s\n";
+  for(const p of vis){const [lo,hi]=rangeFor(p);let mapped=0;const cnt=new Map();
+    for(let k=lo;k<hi;k++){const a=p.aoi[k];if(a===-2)continue;mapped++;cnt.set(a,(cnt.get(a)||0)+1);}
+    const s0=lowerBound(p.t,0),s1=upperBound(p.t,S.t),first=new Map();for(let k=s0;k<s1;k++){const a=p.aoi[k];if(a>=0&&!first.has(a))first.set(a,p.t[k]);}
+    [...S.aois.map((a,i)=>[i,a.name,a.group]),[-1,"Other","Other"]].forEach(([i,n,g])=>{const c=cnt.get(i)||0;
+      out+=`"${p.label}","${n}","${g}",${c},${(c*p.dt).toFixed(2)},${mapped?(100*c/mapped).toFixed(2):0},${first.has(i)?first.get(i).toFixed(2):""},${p.t[lo]?.toFixed(2)??""},${S.t.toFixed(2)}\n`;});}
+  return out;}
+function exportTable(){download(`cybership_aoi_metrics_to_${fmt(S.t).replace(/[:.]/g,"-")}.csv`,tableCSV(),"text/csv");
+  notify("If nothing downloaded, this viewer blocks downloads: use Copy AOI table, or open the HTML file from your folder.");}
+async function copyTable(){try{await navigator.clipboard.writeText(tableCSV());notify("AOI table copied as CSV. Paste into Excel or R.");}catch(e){notify("Clipboard blocked here. Open the HTML file from your folder to export.");}}
+
+// ---------- time ----------
+let lastFrame=0,raf=0,lastTable=0;
+function setTime(t){S.t=t;drawAll();}
+function togglePlay(){S.playing=!S.playing;$("play").textContent=S.playing?"❚❚ Pause":"▶ Play";
+  if(S.playing){if(S.t>=S.tMax)S.t=S.from;lastFrame=performance.now();raf=requestAnimationFrame(tick);}}
+function tick(now){if(!S.playing)return;const dt=(now-lastFrame)/1000;lastFrame=now;
+  S.t=Math.min(S.tMax,S.t+dt*S.speed);drawAll(true,now);if(S.t>=S.tMax){togglePlay();}else raf=requestAnimationFrame(tick);}
+function drawAll(updateHeat=true,now=performance.now()){
+  if(updateHeat)S.parts.forEach(updateDensity);
+  views.forEach(drawView);drawTimeline();
+  $("clock").firstChild.nodeValue="Alarm "+fmt(S.t);
+  $("clockAbs").textContent=S.parts.filter(p=>p.visible).map(p=>EMBED.onsets&&EMBED.onsets[p.label]!==undefined?`${p.label} rec ${fmtAbs(S.t+EMBED.onsets[p.label])}`:"").filter(Boolean).join(" · ");
+  if(!S.playing||now-lastTable>400){renderTable();lastTable=now;}
+}
+function fmtAbs(t){const m=Math.floor(t/60);return `${m}:${(t-m*60).toFixed(1).padStart(4,"0")}`;}
+
+// ---------- boot ----------
+EMBED.parts.forEach(p=>S.parts.push(makePart(p.label,p.color,p.t,p.x,p.y,p.meta)));
+if(EMBED.subtitle)$("subtitle").textContent=EMBED.subtitle;
+legend();initControls();renderParts();resetHeat();buildViews();prepAOIs();
+img.onload=()=>drawAll(false);img.src=REF_IMG_SRC;
+S.t=S.from;drawAll();
+})();
+</script>
+</body>
+</html>

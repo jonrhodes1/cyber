@@ -1,0 +1,282 @@
+{
+ "version": "0.1-provisional",
+ "created": "2026-11-27",
+ "time_zero": "alarm onset",
+ "entropy": {
+  "groups": [
+   "Navigation displays",
+   "Instruments",
+   "Controls & panels",
+   "Outside view"
+  ],
+  "normalise": "log2(4)",
+  "unit": "fixations mapped to area groups"
+ },
+ "rows": [
+  {
+   "id": "orient_to_act",
+   "label": "Orient to act",
+   "phase": [
+    0,
+    30
+   ],
+   "metric": "first_look_s",
+   "aoi": "Steering & propulsion console",
+   "bands": {
+    "3": [
+     null,
+     5
+    ],
+    "2": [
+     5,
+     15
+    ],
+    "1": [
+     15,
+     null
+    ]
+   }
+  },
+  {
+   "id": "focused_diagnosis",
+   "label": "Focused diagnosis",
+   "phase": [
+    0,
+    30
+   ],
+   "metric": "sge_group",
+   "bands": {
+    "3": [
+     null,
+     0.6
+    ],
+    "2": [
+     0.6,
+     0.7
+    ],
+    "1": [
+     0.7,
+     null
+    ]
+   }
+  },
+  {
+   "id": "cross_check",
+   "label": "Cross-check structure",
+   "phase": [
+    30,
+    150
+   ],
+   "metric": "gte_group",
+   "bands": {
+    "3": [
+     0.6,
+     null
+    ],
+    "2": [
+     0.55,
+     0.6
+    ],
+    "1": [
+     null,
+     0.55
+    ]
+   }
+  },
+  {
+   "id": "selective_spread",
+   "label": "Selective spread",
+   "phase": [
+    30,
+    150
+   ],
+   "metric": "sge_group",
+   "bands": {
+    "3": [
+     0.75,
+     0.9
+    ],
+    "2": [
+     [
+      0.65,
+      0.75
+     ],
+     [
+      0.9,
+      0.95
+     ]
+    ],
+    "1": [
+     [
+      null,
+      0.65
+     ],
+     [
+      0.95,
+      null
+     ]
+    ]
+   }
+  },
+  {
+   "id": "task_relevant",
+   "label": "Task-relevant allocation",
+   "phase": [
+    0,
+    150
+   ],
+   "metric": "share_nav_plus_controls_pct",
+   "bands": {
+    "3": [
+     70,
+     null
+    ],
+    "2": [
+     55,
+     70
+    ],
+    "1": [
+     null,
+     55
+    ]
+   }
+  },
+  {
+   "id": "hub_spoke",
+   "label": "Hub-and-spoke cross-check",
+   "phase": [
+    0,
+    150
+   ],
+   "metric": "hub_transition_pct",
+   "hub": "Central conning display",
+   "spokes": [
+    "Steering & propulsion console",
+    "Forward window (centre)",
+    "Forward window (port)",
+    "Forward window (stbd)"
+   ],
+   "bands": {
+    "3": [
+     50,
+     null
+    ],
+    "2": [
+     35,
+     50
+    ],
+    "1": [
+     null,
+     35
+    ]
+   }
+  },
+  {
+   "id": "lookout",
+   "label": "Lookout kept",
+   "phase": [
+    0,
+    150
+   ],
+   "metric": [
+    "max_outside_gap_s",
+    "outside_share_pct"
+   ],
+   "bands": {
+    "3": "gap<=30 and 8<=share<=25",
+    "2": "30<gap<=60 or share>25",
+    "1": "gap>60 or share<5"
+   }
+  },
+  {
+   "id": "no_lock",
+   "label": "No fixation lock",
+   "phase": [
+    30,
+    150
+   ],
+   "metric": "min_gte_30s_window",
+   "bands": {
+    "3": [
+     0.45,
+     null
+    ],
+    "2": [
+     0.3,
+     0.45
+    ],
+    "1": [
+     null,
+     0.3
+    ]
+   }
+  }
+ ],
+ "unscored": [
+  {
+   "id": "workload_blinks",
+   "metric": "blink_per_min vs pre-alarm baseline",
+   "note": "lower than baseline suggests higher workload (Ma et al. 2024)"
+  },
+  {
+   "id": "fix_dur_alarm",
+   "metric": "fix_mean_ms, 0-30 s",
+   "note": "direction context dependent"
+  }
+ ],
+ "results": {
+  "P1 (experienced)": {
+   "scores": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "total": 24,
+   "values": {
+    "orient_to_act": 1.5,
+    "focused_diagnosis": 0.48,
+    "cross_check": 0.68,
+    "selective_spread": 0.84,
+    "task_relevant": 76,
+    "hub_spoke": 55,
+    "lookout": [
+     20.2,
+     10
+    ],
+    "no_lock": 0.556
+   }
+  },
+  "A (novice)": {
+   "scores": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    2,
+    3,
+    1
+   ],
+   "total": 11,
+   "values": {
+    "orient_to_act": 22.2,
+    "focused_diagnosis": 0.75,
+    "cross_check": 0.51,
+    "selective_spread": 0.97,
+    "task_relevant": 52,
+    "hub_spoke": 38,
+    "lookout": [
+     27.8,
+     20
+    ],
+    "no_lock": 0.217
+   }
+  }
+ },
+ "caveat": "Bands are provisional, set from literature direction plus these two participants; validate on a larger sample before use in assessment."
+}
