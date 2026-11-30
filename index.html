@@ -401,7 +401,7 @@ table.rub small{display:block;color:var(--faint);font-size:12px;margin-top:2px}
           <div class="field"><span id="lblBefore">Before event (s)</span><input type="number" id="setBefore" value="30" min="0" max="300" step="5"></div>
           <div class="field"><span id="lblAfter">After event (s)</span><input type="number" id="setAfter" value="150" min="30" max="1200" step="10"></div>
           <div class="field">Mapping detail<select id="setFps"><option value="2">Quick (2 frames/s)</option><option value="5" selected>Standard (5 frames/s)</option><option value="10">Fine (10 frames/s)</option></select></div>
-          <div class="go"><span class="slotmsg" id="goMsg"></span><button class="btn primary" id="analyse" disabled>Analyse</button></div>
+          <div class="go"><span class="slotmsg" id="goMsg" aria-live="polite"></span><button class="btn primary" id="analyse" disabled>Analyse</button></div>
         </div>
         <details class="help">
           <summary>Files needed for each participant</summary>
@@ -859,6 +859,7 @@ function checkReady(){
     if(m&&!m.classList.contains("bad")){m.textContent=st.msg||st.warn||(st.ok?(st.mode==="pkg"?"Ready. The processed file loads instantly.":"Ready to map"):"");}
     if(st.ok)ready++;else if(!st.empty)bad++;});
   $("analyse").disabled=!(ready>0&&bad===0);
+  $("goMsg").classList.remove("bad");
   $("goMsg").textContent=ready?`${ready} participant${ready>1?"s":""} ready`:"";
 }
 $("analyse").onclick=runAnalysis;
@@ -960,64 +961,155 @@ ${CORE}
 readyP.catch(function(){});
 self.onmessage=function(e){ var m=e.data; readyP.then(function(){ var out = m.cmd==='init' ? initRef(m.img,m.scale) : mapFrame(m.img,m.pts); self.postMessage({id:m.id,out:out}); }).catch(function(err){ self.postMessage({id:m.id,err:String(err&&err.message||err)}); }); };`;
 
-let mainCV=null;
-async function loadMainCV(){
-  if(mainCV)return mainCV;
+let mainCVPromise=null;
+async function initMainCV(){
+  let loaded=false;
   for(const url of [CV_LOCAL,CV_CDN]){
-    try{await new Promise((res,rej)=>{const s=document.createElement("script");s.src=url;s.onload=res;s.onerror=rej;document.head.appendChild(s);});break;}catch(e){}
+    try{
+      await new Promise((resolve,reject)=>{
+        const script=document.createElement("script");
+        const timer=setTimeout(()=>finish(new Error("OpenCV download timed out.")),15000);
+        function finish(error){
+          clearTimeout(timer);script.onload=script.onerror=null;
+          if(error){script.remove();reject(error);}else resolve();
+        }
+        script.onload=()=>finish();
+        script.onerror=()=>finish(new Error("Could not download OpenCV."));
+        script.src=url;document.head.appendChild(script);
+      });
+      loaded=true;break;
+    }catch(e){}
   }
-  const t0=Date.now();while(!(window.cv&&window.cv.Mat)){if(Date.now()-t0>60000)throw new Error("Could not load opencv.js");await sleep(50);}
-  mainCV=new Function(CORE+";return {initRef:initRef,mapFrame:mapFrame};")();
-  return mainCV;
+  if(!loaded)throw new Error("Could not download OpenCV. Reload the page and try again.");
+  const deadline=Date.now()+30000;
+  while(!(window.cv&&window.cv.Mat)){
+    if(Date.now()>=deadline)throw new Error("OpenCV did not initialise. Reload the page and try again.");
+    await sleep(50);
+  }
+  return new Function(CORE+";return {initRef:initRef,mapFrame:mapFrame};")();
+}
+function loadMainCV(){
+  if(!mainCVPromise)mainCVPromise=initMainCV().catch(error=>{mainCVPromise=null;throw error;});
+  return mainCVPromise;
 }
 function makeEngine(){
-  // returns {call(cmd,payload,transfer)->Promise, kill()}
+  let url;
   try{
     const src=WORKER_SRC.replace("__URLS__",JSON.stringify([CV_LOCAL,CV_CDN]));
-    const w=new Worker(URL.createObjectURL(new Blob([src],{type:"text/javascript"})));
-    let id=0;const pend=new Map();let dead=false;
-    w.onmessage=e=>{const p=pend.get(e.data.id);if(!p)return;pend.delete(e.data.id);e.data.err?p.rej(new Error(e.data.err)):p.res(e.data.out);};
-    w.onerror=e=>{dead=true;for(const p of pend.values())p.rej(new Error("worker failed"));pend.clear();};
-    return {kind:"worker",call:(cmd,data,tr)=>dead?Promise.reject(new Error("worker failed")):new Promise((res,rej)=>{const i=++id;pend.set(i,{res,rej});w.postMessage({id:i,cmd,...data},tr||[]);}),kill:()=>w.terminate()};
-  }catch(e){return null;}
+    url=URL.createObjectURL(new Blob([src],{type:"text/javascript"}));
+    const worker=new Worker(url);
+    let id=0, pending=null, stopped=false;
+    function finish(error,result){
+      if(!pending)return;
+      const {resolve,reject,timer}=pending;pending=null;clearTimeout(timer);
+      if(error)reject(error);else resolve(result);
+    }
+    function kill(error=new Error("Mapping worker stopped.")){
+      if(stopped)return;
+      stopped=true;worker.terminate();URL.revokeObjectURL(url);finish(error);
+    }
+    worker.onmessage=({data})=>{
+      if(data.id===id)finish(data.err?new Error(data.err):null,data.out);
+    };
+    worker.onerror=()=>kill(new Error("The mapping worker stopped responding."));
+    return {kind:"worker",kill,call:(cmd,data,transfer=[])=>new Promise((resolve,reject)=>{
+      if(stopped){reject(new Error("The mapping worker has stopped."));return;}
+      const timer=setTimeout(()=>kill(new Error(cmd==="init"?"Initialising the mapping worker timed out.":"Mapping a scene frame timed out.")),cmd==="init"?45000:15000);
+      pending={resolve,reject,timer};
+      try{worker.postMessage({id:++id,cmd,...data},transfer);}catch(error){finish(error);}
+    })};
+  }catch(e){if(url)URL.revokeObjectURL(url);return null;}
 }
 function mainEngine(){return {kind:"main",call:async(cmd,data)=>{const m=await loadMainCV();await sleep(0);return cmd==="init"?m.initRef(data.img,data.scale):m.mapFrame(data.img,data.pts);},kill:()=>{}};}
 
-let refCvImg=null;
-async function refImageData(){
-  if(!refCvImg){refCvImg=new Image();await new Promise((res,rej)=>{refCvImg.onload=res;refCvImg.onerror=rej;refCvImg.src=REF_CV_SRC;});}
-  const w=refCvImg.naturalWidth,h=refCvImg.naturalHeight,c=document.createElement("canvas");c.width=w;c.height=h;
-  const x=c.getContext("2d",{willReadFrequently:true});x.drawImage(refCvImg,0,0,w,h);return {data:x.getImageData(0,0,w,h),scale:REF_W/w};
+let referenceImagePromise=null;
+async function decodeReferenceImage(){
+  const image=new Image();image.src=REF_CV_SRC;
+  try{await image.decode();}catch(error){throw new Error("Could not load the bridge reference photo.");}
+  const w=image.naturalWidth,h=image.naturalHeight,c=document.createElement("canvas");c.width=w;c.height=h;
+  const x=c.getContext("2d",{willReadFrequently:true});x.drawImage(image,0,0,w,h);return {data:x.getImageData(0,0,w,h),scale:REF_W/w};
+}
+function refImageData(){
+  if(!referenceImagePromise)referenceImagePromise=decodeReferenceImage().catch(error=>{referenceImagePromise=null;throw error;});
+  return referenceImagePromise;
 }
 function loadVideo(file){
-  return new Promise((res,rej)=>{const v=document.createElement("video");v.muted=true;v.playsInline=true;v.preload="auto";v.src=URL.createObjectURL(file);
-    v.onloadeddata=()=>res(v);v.onerror=()=>rej(new Error("This browser cannot decode the scene video ("+file.name+"). Try Chrome or Safari."));});
+  return new Promise((resolve,reject)=>{
+    const v=document.createElement("video"),url=URL.createObjectURL(file);
+    const timer=setTimeout(()=>finish(new Error("Timed out opening "+file.name+". Check that the scene video plays on this computer.")),15000);
+    function finish(error){
+      clearTimeout(timer);v.onloadeddata=v.onerror=null;
+      if(error){URL.revokeObjectURL(url);reject(error);}else resolve(v);
+    }
+    v.onloadeddata=()=>finish(v.videoWidth>0?null:new Error(file.name+" has no video track."));
+    v.onerror=()=>finish(new Error("This browser cannot decode "+file.name+". Try the original scene video in Chrome or Safari."));
+    v.muted=true;v.playsInline=true;v.preload="auto";v.src=url;
+  });
 }
-function seek(v,t){return new Promise(res=>{let done=false;const fin=()=>{if(done)return;done=true;v.removeEventListener("seeked",fin);res();};v.addEventListener("seeked",fin);v.currentTime=Math.max(0,Math.min(v.duration-0.05,t));setTimeout(fin,4000);});}
+function seek(v,t){
+  const target=Math.max(0,Math.min(v.duration-0.001,t));
+  if(!v.seeking&&v.readyState>=2&&Math.abs(v.currentTime-target)<0.001)return Promise.resolve();
+  return new Promise((resolve,reject)=>{
+    const timer=setTimeout(()=>finish(new Error("The scene video could not seek to "+fmtAbs(target)+".")),8000);
+    const ready=()=>finish(), failed=()=>finish(new Error("The browser could not decode the scene frame at "+fmtAbs(target)+"."));
+    function finish(error){
+      clearTimeout(timer);v.removeEventListener("seeked",ready);v.removeEventListener("error",failed);
+      if(error)reject(error);else resolve();
+    }
+    v.addEventListener("seeked",ready);v.addEventListener("error",failed);
+    try{v.currentTime=target;}catch(error){finish(error);}
+  });
+}
 
 async function mapParticipant(sl,raw,fps,progress){
+  progress(0,"Opening scene video");
   const v=await loadVideo(sl.files.video);
-  const vw=v.videoWidth,vh=v.videoHeight,fw=640,fh=Math.round(640*vh/vw),k=fw/vw;
-  const cnv=document.createElement("canvas");cnv.width=fw;cnv.height=fh;const cx=cnv.getContext("2d",{willReadFrequently:true});
-  let eng=makeEngine(),ref=await refImageData();
-  try{await eng.call("init",{img:ref.data,scale:ref.scale});}
-  catch(e){if(eng&&eng.kill)eng.kill();eng=mainEngine();ref=await refImageData();await eng.call("init",{img:ref.data,scale:ref.scale});}
-  const step=1/fps,before=S.before,frames=new Map();
-  raw.bins.forEach((b,i)=>{if(b.sx==null)return;const j=Math.round((b.t+before)/step);if(!frames.has(j))frames.set(j,[]);frames.get(j).push(i);});
-  const keys=[...frames.keys()].sort((a,b)=>a-b);let done=0;
-  const grab=async j=>{const tf=-before+j*step;await seek(v,raw.alarm+tf-raw.videoOffset);cx.drawImage(v,0,0,fw,fh);return cx.getImageData(0,0,fw,fh);};
-  let next=keys.length?grab(keys[0]):null;
-  for(let q=0;q<keys.length;q++){
-    const j=keys[q],idx=frames.get(j),im=await next;
-    const pts=idx.map(i=>[raw.bins[i].sx*k,raw.bins[i].sy*k]);
-    const pr=eng.call("map",{img:im,pts},eng.kind==="worker"?[im.data.buffer]:[]);
-    next=q+1<keys.length?pr.then(()=>grab(keys[q+1])):null;
-    let out=null;try{out=await pr;}catch(e){out=null;}
-    if(out)out.res.forEach((r,n)=>{if(r){raw.bins[idx[n]].rx=+r[0].toFixed(1);raw.bins[idx[n]].ry=+r[1].toFixed(1);}});
-    done++;if(done%3===0||done===keys.length)progress(done/keys.length,`frame ${done} of ${keys.length}`);
+  let engine=null;
+  try{
+    const step=1/fps,before=S.before,videoStart=raw.alarm-before-raw.videoOffset;
+    if(videoStart>=v.duration||videoStart+before+S.after<=0)throw new Error("The analysis window is outside the scene video. Check the event time.");
+    const frames=new Map();
+    raw.bins.forEach((b,i)=>{
+      const time=raw.alarm+b.t-raw.videoOffset;
+      if(b.sx==null||time<0||time>=v.duration)return;
+      const j=Math.round((b.t+before)/step);
+      if(!frames.has(j))frames.set(j,[]);
+      frames.get(j).push(i);
+    });
+    if(!frames.size)throw new Error("No usable gaze samples overlap the scene video. Check the event time and export.");
+
+    progress(0,"Loading bridge mapping engine");
+    const ref=await refImageData();
+    const params={img:ref.data,scale:ref.scale};
+    engine=makeEngine();
+    if(engine){
+      try{await engine.call("init",params);}catch(error){engine.kill();engine=null;}
+    }
+    if(!engine){
+      progress(0,"Starting mapping in the browser tab");
+      engine=mainEngine();await engine.call("init",params);
+    }
+
+    const fw=640,fh=Math.round(fw*v.videoHeight/v.videoWidth),scale=fw/v.videoWidth;
+    const canvas=document.createElement("canvas");canvas.width=fw;canvas.height=fh;
+    const ctx=canvas.getContext("2d",{willReadFrequently:true});
+    let done=0;
+    progress(0,`Frame 0 of ${frames.size}`);
+    for(const [j,indices] of frames){
+      await seek(v,videoStart+j*step);
+      ctx.drawImage(v,0,0,fw,fh);
+      const img=ctx.getImageData(0,0,fw,fh);
+      const pts=indices.map(i=>[raw.bins[i].sx*scale,raw.bins[i].sy*scale]);
+      const out=await engine.call("map",{img,pts},engine.kind==="worker"?[img.data.buffer]:[]);
+      out.res.forEach((r,n)=>{if(r){raw.bins[indices[n]].rx=+r[0].toFixed(1);raw.bins[indices[n]].ry=+r[1].toFixed(1);}});
+      done++;
+      progress(done/frames.size,`Frame ${done} of ${frames.size}`);
+    }
+    return raw;
+  }finally{
+    if(engine)engine.kill();
+    URL.revokeObjectURL(v.src);
   }
-  eng.kill();URL.revokeObjectURL(v.src);
-  return raw;
 }
 function finalisePackage(sl,raw,fps){
   const t=raw.bins.map(b=>b.t),x=raw.bins.map(b=>b.rx),y=raw.bins.map(b=>b.ry);
@@ -1027,29 +1119,44 @@ function finalisePackage(sl,raw,fps){
   return {format:"cybership-gaze-v1",created:new Date().toISOString(),scenario:S.scen,label:sl.label,level:sl.level,role:sl.role,alarm_s:raw.alarm,before:S.before,after:S.after,
     ref:{w:REF_W,h:REF_H,name:"Reference_Point.jpg"},video_offset:raw.videoOffset||0,mapping:{method:"AKAZE + RANSAC homography, local refinement",fps},
     samples:{t,x,y,sx:raw.bins.map(b=>b.sx==null?null:+b.sx.toFixed(1)),sy:raw.bins.map(b=>b.sy==null?null:+b.sy.toFixed(1))},
-    fixations:fix,blinks:raw.blinks,saccades:raw.sacc,video_offset:raw.videoOffset||0};
+    fixations:fix,blinks:raw.blinks,saccades:raw.sacc};
 }
 
 /* =====================================================================
    RUN ANALYSIS (loader → mapping → analysis page)
    ===================================================================== */
 async function runAnalysis(){
-  S.before=Math.max(0,+$("setBefore").value||30);S.after=Math.max(30,+$("setAfter").value||150);
+  const L=$("loader");
+  if(L.classList.contains("show"))return;
+  checkReady();
+  if($("analyse").disabled)return;
+  const before=$("setBefore").valueAsNumber;
+  S.before=Number.isFinite(before)?Math.max(0,before):30;
+  S.after=Math.max(30,+$("setAfter").value||150);
   const fps=+$("setFps").value||5;
   const active=slots.filter(sl=>slotState(sl).ok);
-  const L=$("loader");L.classList.add("show");$("ldTitle").textContent="Preparing analysis";$("ldSub").textContent="Reading files";
+  L.classList.add("show");$("ldTitle").textContent="Preparing analysis";$("ldSub").textContent="Reading files";
   $("ldProg").innerHTML=active.map((sl,i)=>`<div><div class="pl"><span style="color:${sl.color}">${esc(sl.label)}</span><span data-pt="${i}">waiting</span></div><div class="bar"><u data-pb="${i}" style="background:${sl.color}"></u></div></div>`).join("");
   const setP=(i,f,txt)=>{const b=document.querySelector(`[data-pb="${i}"]`),t=document.querySelector(`[data-pt="${i}"]`);if(b)b.style.width=(f*100).toFixed(1)+"%";if(t)t.textContent=txt;};
   try{
     await sleep(450);
-    const pkgs=await Promise.all(active.map(async(sl,i)=>{
+    const results=await Promise.allSettled(active.map(async(sl,i)=>{
       if(sl.pkg){setP(i,1,"processed file");return {sl,pkg:sl.pkg};}
-      const raw=await readRaw(sl,S.before,S.after,txt=>setP(i,0.02,txt));
-      $("ldTitle").textContent="Mapping gaze onto the bridge photo";$("ldSub").textContent="Matching each scene-camera frame to the reference image. This runs once; save the processed file afterwards.";
-      await mapParticipant(sl,raw,fps,(f,txt)=>setP(i,0.03+0.97*f,txt));
-      setP(i,1,"done");
-      const pkg=finalisePackage(sl,raw,fps);sl.pkg=pkg;sl.pkgName="(mapped this session)";return {sl,pkg};
+      try{
+        const raw=await readRaw(sl,S.before,S.after,txt=>setP(i,0.02,txt));
+        $("ldTitle").textContent="Mapping gaze onto the bridge photo";
+        $("ldSub").textContent="This can take several minutes for longer recordings. Progress for each participant appears below.";
+        await mapParticipant(sl,raw,fps,(f,txt)=>setP(i,0.03+0.97*f,txt));
+        setP(i,1,"done");
+        const pkg=finalisePackage(sl,raw,fps);sl.pkg=pkg;sl.pkgName="(mapped this session)";return {sl,pkg};
+      }catch(error){
+        const message=error.message||String(error);
+        setP(i,0,message);throw new Error(sl.label+": "+message);
+      }
     }));
+    const failures=results.filter(result=>result.status==="rejected");
+    if(failures.length)throw new Error(failures.map(result=>result.reason.message).join(" "));
+    const pkgs=results.map(result=>result.value);
     // window from packages (use the narrowest common window)
     S.before=Math.min(...pkgs.map(p=>p.pkg.before));S.after=Math.min(...pkgs.map(p=>p.pkg.after));
     S.tMin=-S.before;S.tMax=S.after;S.from=S.tMin;S.t=S.tMin;
@@ -1062,7 +1169,11 @@ async function runAnalysis(){
     showPage("analysis");
     setTimeout(()=>{if(!S.playing)togglePlay();},1100);
     setTimeout(startSpeech,2500);
-  }catch(err){console.error(err);L.classList.remove("show");notify("Could not finish: "+(err.message||err),10000);}
+  }catch(err){
+    console.error(err);L.classList.remove("show");
+    $("goMsg").textContent="Could not finish: "+(err.message||err);
+    $("goMsg").classList.add("bad");
+  }
 }
 
 function buildPart(sl,pkg,i){
