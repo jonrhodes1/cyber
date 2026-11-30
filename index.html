@@ -87,8 +87,8 @@ body.loadopen .homebg{filter:blur(10px) brightness(.45);transform:scale(1.04)}
 .checks{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;font-size:13px}
 .checks li{display:flex;gap:8px;align-items:center;color:var(--faint)}
 .checks li.ok{color:var(--ink)}
-.checks li::before{content:"○";font-size:12px;color:var(--faint)}
-.checks li.ok::before{content:"●";color:#3ecf9e}
+.checks li::before{content:"";width:9px;height:9px;border-radius:50%;border:1.5px solid var(--faint);flex:none}
+.checks li.ok::before{background:#3ecf9e;border-color:#3ecf9e}
 .checks li.req::after{content:"required";font-size:10.5px;color:var(--faint);margin-left:auto}
 .checks li.ok.req::after{content:""}
 .slotmsg{font-size:13px;color:var(--muted);min-height:18px}
@@ -154,6 +154,62 @@ details.help td,details.help th{border-bottom:1px solid var(--line);padding:6px 
 .scene video{display:block;width:100%;height:auto}
 .scene span{position:absolute;left:8px;top:6px;font-size:11.5px;font-weight:600;background:#000a;padding:2px 7px;border-radius:999px}
 .transport{padding:12px 14px 10px;border-top:1px solid var(--line)}
+.austat{display:flex;align-items:center;gap:16px;padding:14px 16px 10px;font-size:14px;color:var(--muted)}
+.austat #auStatus{flex:1}
+.austat #auStatus b{color:var(--ink);font-weight:600}
+.aubar{width:220px;height:6px;border-radius:3px;background:var(--bg);overflow:hidden}
+.aubar u{display:block;height:100%;width:0;background:var(--ink);transition:width .3s}
+.aubar.off{visibility:hidden}
+#auWave{display:block;width:100%;height:96px;cursor:pointer;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.aulist{max-height:min(62vh,640px);overflow:auto}
+.arow{display:grid;grid-template-columns:44px 118px 1fr 118px 190px 92px;gap:12px;align-items:center;padding:8px 16px;border-bottom:1px solid var(--line)}
+.arow.now{background:rgba(255,255,255,.05)}
+.arow.ok{background:linear-gradient(90deg,rgba(62,207,158,.07),transparent 40%)}
+.arow .pl{width:34px;height:34px;border-radius:50%;border:1px solid var(--line2);background:var(--panel2);color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.arow .pl:disabled{opacity:.3;cursor:default}
+.arow .tm{display:flex;align-items:center;gap:4px;font-variant-numeric:tabular-nums;font-size:13.5px}
+.arow .tm button{width:22px;height:22px;border-radius:6px;border:1px solid var(--line);background:none;color:var(--muted);cursor:pointer;font-size:13px;line-height:1;padding:0}
+.arow input[type=text]{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:8px 10px;font-size:14px}
+.arow input[type=text]:focus{outline:none;border-color:#5a7290}
+.arow select{background:var(--bg);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:7px 8px;font-size:13px}
+.arow .eyes{font-size:12.5px;color:var(--muted);line-height:1.3}
+.arow .eyes b{display:block;color:var(--ink);font-weight:500}
+.arow .ck{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--muted);cursor:pointer;user-select:none}
+.arow .ck input{width:17px;height:17px;accent-color:#3ecf9e}
+.arow.hd{font-size:12px;color:var(--faint);font-weight:600;text-transform:uppercase;letter-spacing:.05em;padding:10px 16px;background:var(--panel)}
+.aufoot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 16px}
+.aufoot .spacer{flex:1}
+.aucount{font-size:13px;color:var(--muted)}
+.auempty{padding:28px 16px;color:var(--muted);font-size:14px}
+.pill{display:inline-block;font-size:11px;font-weight:650;padding:2px 8px;border-radius:999px;border:1px solid var(--line2);color:var(--muted);margin-left:8px}
+.pill.ok{color:#3ecf9e;border-color:rgba(62,207,158,.5)}
+@media(max-width:1000px){.arow{grid-template-columns:40px 1fr;}.arow .tm,.arow select,.arow .eyes,.arow .ck{grid-column:2}}
+.captions{border-top:1px solid var(--line);padding:10px 16px;display:grid;gap:6px;background:linear-gradient(180deg,rgba(255,255,255,.015),transparent)}
+.captions:empty{display:none}
+.cap{display:grid;grid-template-columns:150px 74px 1fr auto;gap:12px;align-items:center;min-height:26px;font-size:14px;transition:opacity .25s}
+.cap.idle{opacity:.38}
+.cap .who{display:flex;align-items:center;gap:8px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cap .who i{width:8px;height:8px;border-radius:50%;flex:none}
+.cap .txt{color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cap .eyes{color:var(--muted);font-size:12.5px;white-space:nowrap}
+.stag{display:inline-block;justify-self:start;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:3px 8px;border-radius:6px;border:1px solid currentColor;text-align:center;line-height:1.2}
+.stag.report{color:#ff7a7a}.stag.action{color:#e9eef4}.stag.question{color:#b9a6ff}.stag.other{color:#6f8093}
+.talk{max-height:380px;overflow:auto;border-top:1px solid var(--line);margin-top:12px}
+.trow2{display:grid;grid-template-columns:64px 140px 74px 1fr 210px;gap:12px;align-items:baseline;padding:9px 6px;border-bottom:1px solid var(--line);font-size:13.5px;cursor:pointer}
+.trow2:hover{background:rgba(255,255,255,.03)}
+.trow2.now{background:rgba(255,255,255,.06)}
+.trow2 .tt{font-variant-numeric:tabular-nums;color:var(--muted)}
+.trow2 .who{display:flex;align-items:center;gap:7px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trow2 .who i{width:8px;height:8px;border-radius:50%;flex:none}
+.trow2 .eyes{color:var(--muted);font-size:12.5px}
+.trow2 .eyes b{color:var(--ink);font-weight:500}
+.comms{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:2px 18px 16px}
+.comms div{border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.comms b{display:block;font-size:19px;font-weight:700;margin-top:2px}
+.comms span{font-size:12px;color:var(--muted)}
+.comms small{display:block;font-size:12px;color:var(--faint);margin-top:2px}
+.comms small.clip{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:900px){.cap{grid-template-columns:110px 70px 1fr}.cap .eyes{display:none}.trow2{grid-template-columns:56px 1fr;}.trow2 .who,.trow2 .eyes{display:none}}
 .trow{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 #play{width:46px;height:46px;border-radius:50%;border:0;background:var(--ink);color:#0a0e13;font-size:18px;cursor:pointer;display:grid;place-items:center;flex:none}
 .clock{font-variant-numeric:tabular-nums;line-height:1.15}
@@ -197,7 +253,7 @@ details.edit summary::-webkit-details-marker{display:none}
 .aoilist{max-height:300px;overflow:auto;display:flex;flex-direction:column;gap:5px;margin-top:8px}
 .aoirow{display:grid;grid-template-columns:1fr 150px 34px;gap:6px}
 .aoirow input,.aoirow select{background:var(--bg);color:var(--ink);border:1px solid var(--line2);border-radius:7px;padding:6px 8px;font-size:13px}
-.aoirow button{background:var(--bg);border:1px solid var(--line2);color:var(--muted);border-radius:7px;cursor:pointer}
+.aoirow button{background:var(--bg);border:1px solid var(--line2);color:var(--muted);border-radius:7px;cursor:pointer;display:grid;place-items:center}
 
 /* ---------- feedback ---------- */
 .fbgrid{display:grid;grid-template-columns:repeat(var(--n,2),minmax(0,1fr));gap:16px}
@@ -270,18 +326,20 @@ table.rub small{display:block;color:var(--faint);font-size:12px;margin-top:2px}
 .fstep h3{margin:4px 0 6px;font-size:20px}
 .fstep p{margin:0;font-size:14px;color:#c9d5e1}
 .fstep .m{margin-top:10px;font-size:13px;color:#8fd7ff;font-weight:600}
-.fstep:not(:last-child)::after{content:"→";position:absolute;right:-19px;top:62px;z-index:2;width:26px;height:26px;border-radius:50%;background:#e9eef4;color:#0a0e13;display:grid;place-items:center;font-weight:700;font-size:15px}
+.fstep:not(:last-child)::after{content:"";position:absolute;right:-19px;top:62px;z-index:2;width:26px;height:26px;border-radius:50%;background:#e9eef4 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230a0e13' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 5l7 7-7 7'/%3E%3C/svg%3E") center/14px no-repeat}
 @media(max-width:900px){.fstep{margin:0 0 12px}.fstep:not(:last-child)::after{display:none}}
 .rec{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 @media(max-width:900px){.rec{grid-template-columns:1fr 1fr}}
 .recc{border:1px solid var(--line);border-radius:14px;padding:16px;background:#111821}
-.recc .ic{font-size:22px}.recc h4{margin:8px 0 4px;font-size:16px}.recc p{margin:0;font-size:13.5px;color:#c3cfdb}
+.recc .ic{color:#8fd7ff;width:40px;height:40px;border-radius:10px;border:1px solid var(--line2);display:grid;place-items:center}.recc h4{margin:8px 0 4px;font-size:16px}.recc p{margin:0;font-size:13.5px;color:#c3cfdb}
 .preds{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:14px}
 @media(max-width:1000px){.preds{grid-template-columns:1fr 1fr}}
 .pred{border-left:3px solid #8fd7ff;padding:6px 12px;font-size:14px;color:#d7e2ec}
 .pred b{display:block;font-size:12px;color:var(--faint);letter-spacing:1px}
 .rtabs{display:inline-flex;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:4px;margin-bottom:16px}
 .rtabs button{border:0;background:none;color:var(--muted);padding:8px 14px;border-radius:7px;font-weight:600;cursor:pointer}
+.rtrow{display:flex;flex-wrap:wrap;gap:12px}
+.rnote{margin:-4px 0 16px;color:var(--muted);font-size:14px;max-width:820px}
 .rtabs button.on{background:var(--panel2);color:var(--ink);box-shadow:0 0 0 1px var(--line2) inset}
 .rgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 @media(max-width:1000px){.rgrid{grid-template-columns:1fr 1fr}}@media(max-width:640px){.rgrid{grid-template-columns:1fr}}
@@ -317,6 +375,7 @@ table.rub small{display:block;color:var(--faint);font-size:12px;margin-top:2px}
   <div class="tabs" role="tablist">
     <button data-page="home" class="on">Home</button>
     <button data-page="analysis" disabled>Analysis</button>
+    <button data-page="audio" disabled>Audio</button>
     <button data-page="feedback" disabled>Feedback</button>
     <button data-page="about">About</button>
   </div>
@@ -335,13 +394,13 @@ table.rub small{display:block;color:var(--faint);font-size:12px;margin-top:2px}
     </div>
     <div class="loadwrap" id="loadwrap">
       <section class="upload" id="upload">
-        <button class="backlink" id="backScen">← Scenarios</button>
+        <button class="backlink" id="backScen"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Scenarios</button>
         <div class="scenhead"><div><div class="tag" id="scTag">Scenario</div><h2 id="scTitle"></h2><p id="scDesc"></p></div></div>
         <div class="slots" id="slots"></div>
         <div class="settings">
           <div class="field"><span id="lblBefore">Before event (s)</span><input type="number" id="setBefore" value="30" min="0" max="300" step="5"></div>
           <div class="field"><span id="lblAfter">After event (s)</span><input type="number" id="setAfter" value="150" min="30" max="1200" step="10"></div>
-          <div class="field">Mapping detail<select id="setFps"><option value="2">Quick · 2 frames/s</option><option value="5" selected>Standard · 5 frames/s</option><option value="10">Fine · 10 frames/s</option></select></div>
+          <div class="field">Mapping detail<select id="setFps"><option value="2">Quick (2 frames/s)</option><option value="5" selected>Standard (5 frames/s)</option><option value="10">Fine (10 frames/s)</option></select></div>
           <div class="go"><span class="slotmsg" id="goMsg"></span><button class="btn primary" id="analyse" disabled>Analyse</button></div>
         </div>
         <details class="help">
@@ -390,13 +449,14 @@ table.rub small{display:block;color:var(--faint);font-size:12px;margin-top:2px}
             <div class="r"><span>Photo brightness</span><input type="range" id="dim" min="15" max="100" value="55"></div>
           </div>
         </details>
-        <button class="btn" id="dlImg" title="Download the current view as a PNG">⤓ Image</button>
-        <button class="btn" id="dlVid" title="Record the replay from the start at the current speed">⤓ Video</button>
+        <button class="btn" id="dlImg" title="Download the current view as a PNG"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Image</button>
+        <button class="btn" id="dlVid" title="Record the replay from the start at the current speed"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Video</button>
       </div>
       <div id="views"></div>
+      <div class="captions" id="captions"></div>
       <div class="transport">
         <div class="trow">
-          <button id="play" aria-label="Play">▶</button>
+          <button id="play" aria-label="Play"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></button>
           <div class="clock"><b id="clockMain">−0:30.0</b><span id="clockSub"></span></div>
           <div class="grp"><span>Speed</span><div class="seg" id="speedSeg"></div></div>
           <button class="btn" id="back">Back to start</button>
@@ -460,6 +520,29 @@ table.rub small{display:block;color:var(--faint);font-size:12px;margin-top:2px}
 </section>
 
 <!-- ================= FEEDBACK ================= -->
+<section id="page-audio" class="page">
+  <div class="wrap">
+    <div class="ahead">
+      <div><h1>Audio check</h1><p class="sub" style="margin:4px 0 0" id="auSub"></p></div>
+      <div class="seg" id="auWho"></div>
+    </div>
+    <section class="card">
+      <div class="austat"><div id="auStatus"></div><div class="aubar"><u id="auBar"></u></div></div>
+      <canvas id="auWave" aria-label="Audio waveform: click to listen from that point"></canvas>
+      <div class="aulist" id="auList"></div>
+      <div class="aufoot">
+        <button class="btn" id="auAdd">Add a missed line at the playhead</button>
+        <span class="spacer"></span>
+        <span id="auCount" class="aucount"></span>
+        <button class="btn" id="auCsv">Download CSV</button>
+        <button class="btn" id="auSave">Save processed file</button>
+        <button class="btn primary" id="auConfirm">Confirm transcript</button>
+      </div>
+    </section>
+    <p class="note" id="auNote"></p>
+  </div>
+</section>
+
 <section id="page-feedback" class="page">
   <div class="wrap">
     <div class="ahead">
@@ -475,7 +558,7 @@ table.rub small{display:block;color:var(--faint);font-size:12px;margin-top:2px}
 <section id="page-about" class="page">
  <div class="about">
   <header class="ab-hero"><div class="ab-in">
-    <p class="kicker">Cyber-SHIP Lab · University of Plymouth</p>
+    <p class="kicker">Cyber-SHIP Lab | University of Plymouth</p>
     <h1>Seeing through the spoof</h1>
     <p class="big">Situational awareness is talked about on every bridge, yet it is usually scored afterwards, by asking people what they noticed. It is rarely measured as it happens. <b>This project closes that gap.</b> We record where each navigator looks, second by second, when the navigation picture is attacked, and turn it into scores and training.</p>
   </div></header>
@@ -494,7 +577,7 @@ table.rub small{display:block;color:var(--faint);font-size:12px;margin-top:2px}
     <div class="scards">
      <article class="scard"><div class="img" style="background-image:url(assets/about/ecdis.jpg)"><div class="ov"></div><span class="badge" style="color:#8fd7ff">Scenario 1</span></div><div class="body">
       <h3>Gradual GNSS spoof</h3><p>The position feeding the chart quietly slides off true. Everything still looks valid, and only independent sources show the lie.</p>
-      <dl class="facts"><dt>Where</dt><dd>Land's End Traffic Separation Scheme, fog banks</dd><dt>Attack</dt><dd>About 4½ minutes in, the GNSS position starts drifting east (about 300 m every 2 min); radar is untouched</dd><dt>Clues</dt><dd>Radar overlay versus ECDIS coastline, parallel index, radar and visual fixes, echo sounder</dd><dt>Tests</dt><dd>Detection and verification</dd></dl></div></article>
+      <dl class="facts"><dt>Where</dt><dd>Land's End Traffic Separation Scheme, fog banks</dd><dt>Attack</dt><dd>About four and a half minutes in, the GNSS position starts drifting east (about 300 m every 2 min); radar is untouched</dd><dt>Clues</dt><dd>Radar overlay versus ECDIS coastline, parallel index, radar and visual fixes, echo sounder</dd><dt>Tests</dt><dd>Detection and verification</dd></dl></div></article>
      <article class="scard"><div class="img" style="background-image:url(assets/about/console.jpg)"><div class="ov"></div><span class="badge" style="color:#ffc27a">Scenario 2</span></div><div class="body">
       <h3>Sudden loss of control</h3><p>An alarm, then the rudder jams hard to port and the engine runs full ahead. Grounding is about two and a half minutes away, whatever the team does.</p>
       <dl class="facts"><dt>Where</dt><dd>Inbound harbour approach with tug support</dd><dt>Attack</dt><dd>Cyber-physical takeover of steering and propulsion</dd><dt>Clues</dt><dd>Rudder angle, rate of turn, speed over ground, controls that no longer respond</dd><dt>Tests</dt><dd>Detection, reframing and the first contingency action</dd></dl></div></article>
@@ -505,9 +588,9 @@ table.rub small{display:block;color:var(--faint);font-size:12px;margin-top:2px}
     <h2>From eyes to awareness</h2>
     <p class="lead">Endsley's three levels of situational awareness, each tied to something we can time from the recordings instead of asking about it later.</p>
     <div class="flow">
-     <div class="fstep"><div class="img" style="background-image:url(assets/about/radar.jpg)"></div><div class="t"><div class="lv">Level 1 · Perceive</div><h3>See the clue</h3><p>Does the navigator look at the display that gives the attack away?</p><div class="m">Measure: first look at a diagnostic cue</div></div></div>
-     <div class="fstep"><div class="img" style="background-image:url(assets/about/ecdis.jpg)"></div><div class="t"><div class="lv">Level 2 · Comprehend</div><h3>Check it</h3><p>Do they compare sources the attacker can't fake: chart, radar, the view outside?</p><div class="m">Measure: cross-checks between independent sources</div></div></div>
-     <div class="fstep"><div class="img" style="background-image:url(assets/about/console.jpg)"></div><div class="t"><div class="lv">Level 3 · Project and act</div><h3>Say it, act on it</h3><p>How fast does the clue reach the team, and the first contingency action follow?</p><div class="m">Measure: hand-off and decision-to-action time</div></div></div>
+     <div class="fstep"><div class="img" style="background-image:url(assets/about/radar.jpg)"></div><div class="t"><div class="lv">Level 1: Perceive</div><h3>See the clue</h3><p>Does the navigator look at the display that gives the attack away?</p><div class="m">Measure: first look at a diagnostic cue</div></div></div>
+     <div class="fstep"><div class="img" style="background-image:url(assets/about/ecdis.jpg)"></div><div class="t"><div class="lv">Level 2: Comprehend</div><h3>Check it</h3><p>Do they compare sources the attacker can't fake: chart, radar, the view outside?</p><div class="m">Measure: cross-checks between independent sources</div></div></div>
+     <div class="fstep"><div class="img" style="background-image:url(assets/about/console.jpg)"></div><div class="t"><div class="lv">Level 3: Project and act</div><h3>Say it, act on it</h3><p>How fast does the clue reach the team, and the first contingency action follow?</p><div class="m">Measure: hand-off and decision-to-action time</div></div></div>
     </div>
    </section>
 
@@ -515,10 +598,10 @@ table.rub small{display:block;color:var(--faint);font-size:12px;margin-top:2px}
     <h2>What we record</h2>
     <p class="lead">Every stream sits on one timeline, locked to the moment the attack starts.</p>
     <div class="rec">
-     <div class="recc"><div class="ic">👁</div><h4>Eye tracking</h4><p>Pupil Labs Neon glasses: gaze 200 times a second plus a scene camera. This app maps every glance onto the bridge photo.</p></div>
-     <div class="recc"><div class="ic">🧠</div><h4>Brain effort</h4><p>Mendi fNIRS headbands track prefrontal oxygenation, a coarse index of mental effort.</p></div>
-     <div class="recc"><div class="ic">🗣</div><h4>Team talk</h4><p>Audio and video show who said what, and when the problem was first voiced.</p></div>
-     <div class="recc"><div class="ic">⚓</div><h4>The ship</h4><p>The simulator log: position, rudder, engine, alarms and every action taken.</p></div>
+     <div class="recc"><div class="ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></div><h4>Eye tracking</h4><p>Pupil Labs Neon glasses: gaze 200 times a second plus a scene camera. This app maps every glance onto the bridge photo.</p></div>
+     <div class="recc"><div class="ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2.5-6 5 12 2.5-6h4"/></svg></div><h4>Brain effort</h4><p>Mendi fNIRS headbands track prefrontal oxygenation, a coarse index of mental effort.</p></div>
+     <div class="recc"><div class="ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/></svg></div><h4>Team talk</h4><p>The glasses record audio. The app transcribes it on your own computer and lines every sentence up with gaze.</p></div>
+     <div class="recc"><div class="ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="2"/><path d="M12 7v14M5 13H3a9 9 0 0 0 18 0h-2M8.5 10.5h7"/></svg></div><h4>The ship</h4><p>The simulator log: position, rudder, engine, alarms and every action taken.</p></div>
     </div>
     <div class="preds">
      <div class="pred"><b>H1</b>Experts spot the gradual spoof sooner</div>
@@ -531,10 +614,11 @@ table.rub small{display:block;color:var(--faint);font-size:12px;margin-top:2px}
 
    <section class="ab-sec">
     <h2>The scoring rubric</h2>
-    <p class="lead">Nine dimensions per scenario, each scored 0 to 3. Each one rests on a published finding about how experts look. The top band is set high on purpose, so a full score is rare.</p>
-    <div class="rtabs" id="aboutTabs"><button data-s="1">Scenario 1 · spoof</button><button data-s="2" class="on">Scenario 2 · takeover</button></div>
+    <p class="lead">Each dimension is scored 0 to 3 and rests on a published finding or on the role itself. What a person is scored on depends on their place in the bridge team. The top band is set high on purpose, so a full score is rare.</p>
+    <div class="rtrow"><div class="rtabs" id="aboutTabs"><button data-s="1">Scenario 1: Spoof</button><button data-s="2" class="on">Scenario 2: Takeover</button></div><div class="rtabs" id="aboutRole"><button data-r="command" class="on">Master, Pilot and OOW</button><button data-r="helm">Helmsman</button></div></div>
+    <p class="rnote" id="aboutRoleNote"></p>
     <div class="rgrid" id="aboutRubric"></div>
-    <div class="scale"><span>0 · novice pattern</span><span>1 · developing</span><span>2 · expert-like</span><span>3 · exemplary (rare)</span></div>
+    <div class="scale"><span>0 = novice pattern</span><span>1 = developing</span><span>2 = expert-like</span><span>3 = exemplary (rare)</span></div>
    </section>
 
    <section class="ab-sec">
@@ -552,7 +636,7 @@ table.rub small{display:block;color:var(--faint);font-size:12px;margin-top:2px}
    <footer class="abfoot">
     <div><b style="color:var(--muted)">About the scores.</b> The rubric (v0.3) is provisional. Its bands combine the direction of published findings with pilot recordings from this lab. Use the scores to structure a debrief, not to certify anyone, until they are checked against more navigators and scenario outcomes.</div>
     <ul>
-     <li>Atik &amp; Arslan (2019) J Eye Movement Res</li><li>Bouyssou Chen et al. (2025)</li><li>Cooke et al. (2013) Cognitive Science</li><li>Endsley (1995) Human Factors</li><li>Eysenck et al. (2007) Emotion</li><li>Gegenfurtner et al. (2011) Educ Psychol Rev</li><li>Grech et al. (2002)</li><li>Jarodzka et al. (2013) Learning &amp; Instruction</li><li>Josten (2026)</li><li>Lan et al. (2026) Int J Hum-Comput Interact</li><li>Landman et al. (2018) Human Factors</li><li>Lounis et al. (2021) PLOS ONE</li><li>Palbar Misas et al. (2024)</li><li>Parasuraman &amp; Manzey (2010) Human Factors</li><li>Republic of the Marshall Islands Maritime Administrator (2025)</li><li>Shiferaw et al. (2019) Neurosci Biobehav Rev</li>
+     <li>Atik &amp; Arslan (2019) J Eye Movement Res</li><li>Bouyssou Chen et al. (2025)</li><li>ICS (2022) Bridge Procedures Guide, 6th ed.</li><li>Cooke et al. (2013) Cognitive Science</li><li>Endsley (1995) Human Factors</li><li>Eysenck et al. (2007) Emotion</li><li>Gegenfurtner et al. (2011) Educ Psychol Rev</li><li>Grech et al. (2002)</li><li>Jarodzka et al. (2013) Learning &amp; Instruction</li><li>Josten (2026)</li><li>Lan et al. (2026) Int J Hum-Comput Interact</li><li>Landman et al. (2018) Human Factors</li><li>Lounis et al. (2021) PLOS ONE</li><li>Palbar Misas et al. (2024)</li><li>Parasuraman &amp; Manzey (2010) Human Factors</li><li>Republic of the Marshall Islands Maritime Administrator (2025)</li><li>Shiferaw et al. (2019) Neurosci Biobehav Rev</li>
     </ul>
    </footer>
   </div>
@@ -564,11 +648,11 @@ table.rub small{display:block;color:var(--faint);font-size:12px;margin-top:2px}
   <div class="box">
     <div class="ring"></div>
     <h2 id="ldTitle">Preparing analysis</h2>
-    <p id="ldSub">Reading files…</p>
+    <p id="ldSub">Reading files</p>
     <div class="prog" id="ldProg"></div>
   </div>
 </div>
-<div id="recbar"><i></i><span id="recTxt">Recording…</span><button class="btn" id="recCancel" style="min-height:30px;padding:4px 12px">Cancel</button></div>
+<div id="recbar"><i></i><span id="recTxt">Recording</span><button class="btn" id="recCancel" style="min-height:30px;padding:4px 12px">Cancel</button></div>
 <div id="tip"></div>
 <div id="toast" role="status"></div>
 <input type="file" id="pickFiles" multiple hidden>
@@ -592,10 +676,12 @@ const PAL = ["#ff9a3c","#3cc7ff"];
 const SCEN = {
   1:{id:1,tag:"Scenario 1",title:"Gradual GNSS spoof",color:"#8fd7ff",desc:"Land's End Traffic Separation Scheme in fog. The GNSS position drifts east while radar stays true. Did they spot the mismatch and verify it?",
      ev:"fault onset",Ev:"Fault onset",evS:"Onset",active:"Spoof active",field:"Fault onset (m:ss)",before:60,after:480,defEv:"4:30",hint:"The spoof starts about 4:30 into the scenario. Adjust if this person's recording started earlier or later."},
-  2:{id:2,tag:"Scenario 2",title:"Sudden loss of control",color:"#ffc27a",desc:"Inbound harbour approach. An alarm sounds as the rudder jams hard to port and the engine runs full ahead. Grounding is about 2½ minutes away.",
+  2:{id:2,tag:"Scenario 2",title:"Sudden loss of control",color:"#ffc27a",desc:"Inbound harbour approach. An alarm sounds as the rudder jams hard to port and the engine runs full ahead. Grounding is about two and a half minutes away.",
      ev:"alarm",Ev:"Alarm",evS:"Alarm",active:"Alarm sounding",field:"Alarm at (m:ss)",before:30,after:150,defEv:"",hint:""}
 };
-const ROLES=["Captain","Officer of the Watch","Navigation","Helmsman","Other"];
+const ROLES=["Master","Pilot","Officer of the Watch","Navigation","Helmsman","Other"];
+const normRole=r=>r==="Captain"?"Master":(ROLES.includes(r)?r:"Other");
+const profileOf=role=>role==="Helmsman"?"helm":"command";
 const LEVELS=["Experienced","Some experience","Novice","Unknown"];
 const GS = 4, GW = Math.ceil(REF_W/GS), GH = Math.ceil(REF_H/GS);
 
@@ -629,6 +715,7 @@ const S = {
 };
 const img = new Image(); img.src = REF_SRC;
 const E = () => SCEN[S.scen];
+const PLAY_SVG='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>',PAUSE_SVG='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="13.5" y="5" width="4" height="14" rx="1" fill="currentColor"/></svg>';
 
 /* =====================================================================
    NAV / PAGES
@@ -642,10 +729,12 @@ function showPage(name){
     window.scrollTo(0,0);currentPage=name;updateNav();
     if(name==="analysis"){sizeViews();}
     if(name==="feedback"){renderFeedback();}
+    if(name==="audio"){renderAudio();}
     if(name==="about"){renderAbout();}
   },320);
   document.querySelectorAll("#nav .tabs button").forEach(b=>b.classList.toggle("on",b.dataset.page===name));
   if(name!=="analysis"&&S.playing)togglePlay();
+  if(name!=="audio")auStop();
 }
 function updateNav(){$("nav").classList.toggle("onhero",currentPage==="home"&&!document.body.classList.contains("loadopen"));}
 window.addEventListener("scroll",updateNav,{passive:true});
@@ -669,6 +758,28 @@ document.querySelectorAll(".scbtn").forEach(b=>b.onclick=()=>openScenario(+b.dat
 $("backScen").onclick=closeScenario;
 
 /* =====================================================================
+   TRANSCRIPTS (optional): cybership-transcript-v1 JSON or CSV (start_s,end_s,text,tag)
+   Times are seconds from recording start, the same clock as gaze.
+   ===================================================================== */
+const TAG_NAME={report:"Report",action:"Action",question:"Question",other:"Talk"};
+const TAG_COL={report:"#ff7a7a",action:"#e9eef4",question:"#b9a6ff",other:"#3a4757"};
+const RE_REPORT=/\b(not (responding|answering|working|turning|changing)|no (response|steering|power)|jam(med)?|fail(ed|ure|ing)?|lost|aground|rate of turn|hard (to |a-?)(port|starboard)|increasing|drifting|off (track|course)|problem|fault)\b/i;
+const RE_ACTION=/\b(drop|dropping|let go|stop|stopping|restart|full astern|astern|full ahead|slow ahead|tugs?|tugboats?|thrusters?|anchors?|emergency steering|non.?follow.?up|switch (over|to)|change ?over|call (the )?(master|captain|pilot|vts|tugs?|engine room)|sound (the )?(general|emergency|alarm)|assess|reduce (speed|rpm)|engines?|hard a-?(port|starboard)|midships|steady)\b/i;
+const RE_QUESTION=/\?|^(is|are|do|does|did|can|could|would|should|what|where|when|why|how|who)\b/i;
+function autoTag(t){return RE_ACTION.test(t)?"action":RE_REPORT.test(t)?"report":RE_QUESTION.test(t)?"question":"other";}
+function parseCSV(txt){const rows=[];let row=[],f="",q=false;for(let i=0;i<txt.length;i++){const c=txt[i];
+  if(q){if(c==='"'){if(txt[i+1]==='"'){f+='"';i++;}else q=false;}else f+=c;}
+  else if(c==='"')q=true;else if(c===","){row.push(f);f="";}else if(c==="\n"||c==="\r"){if(c==="\r"&&txt[i+1]==="\n")i++;row.push(f);f="";if(row.some(v=>v.trim()))rows.push(row);row=[];}else f+=c;}
+  row.push(f);if(row.some(v=>v.trim()))rows.push(row);return rows;}
+function readTranscript(name,txt){
+  if(/\.json$/i.test(name)){const j=JSON.parse(txt);if(j.format!=="cybership-transcript-v1")return null;return {checked:!!j.checked,segs:j.segments.map(x=>({t0:+x.t0,t1:+x.t1,text:String(x.text||""),tag:x.tag||""}))};}
+  const rows=parseCSV(txt);if(!rows.length)return null;const h=rows[0].map(v=>v.trim().toLowerCase());
+  const i0=h.indexOf("start_s"),i1=h.indexOf("end_s"),it=h.indexOf("text"),ig=h.indexOf("tag");if(i0<0||it<0)return null;
+  const norm=v=>{v=(v||"").trim().toLowerCase();return v==="talk"?"other":(TAG_NAME[v]?v:"");};
+  return {checked:true,segs:rows.slice(1).map(r=>({t0:+r[i0],t1:i1>=0?+r[i1]:+r[i0]+2,text:(r[it]||"").trim(),tag:ig>=0?norm(r[ig]):""})).filter(x=>isFinite(x.t0)&&x.text)};
+}
+
+/* =====================================================================
    UPLOAD SLOTS
    ===================================================================== */
 const slots=[0,1].map(i=>({i,files:{},pkg:null,label:i===0?"Participant 1":"Participant 2",level:"Unknown",role:"Officer of the Watch",alarm:"",color:PAL[i]}));
@@ -687,14 +798,14 @@ function renderSlots(){
       </div>
       <div class="drop" data-drop>
         <div><b>Drop the export folder here</b><br>or a processed <code>.json</code> file</div>
-        <div class="btns"><button class="btn" data-pick="folder">Choose folder</button><button class="btn" data-pick="files">Choose files</button>${Object.keys(sl.files).length||pk?'<button class="btn ghost" data-clear>Clear</button>':""}</div>
+        <div class="btns"><button class="btn" data-pick="folder">Choose folder</button><button class="btn" data-pick="files">Choose files</button>${Object.keys(sl.files).length||pk||sl.talk?'<button class="btn ghost" data-clear>Clear</button>':""}</div>
       </div>
       ${pk?`<ul class="checks"><li class="ok">Processed file: ${esc(sl.pkgName||"")}</li><li class="${sl.files.video?"ok":""}">Scene video (optional)</li></ul>`:
       `<ul class="checks">${NEED.map(([k,l,r])=>`<li class="${sl.files[k]?"ok":""} ${r?"req":""}">${l}</li>`).join("")}</ul>`}
       <div class="slotmsg" data-msg></div>`;
     d.querySelectorAll("[data-k]").forEach(el=>el.oninput=()=>{sl[el.dataset.k]=el.value;checkReady();});
     d.querySelectorAll("[data-pick]").forEach(b=>b.onclick=()=>{pickTarget=sl;const inp=b.dataset.pick==="folder"?$("pickFolder"):$("pickFiles");inp.value="";inp.click();});
-    const clr=d.querySelector("[data-clear]");if(clr)clr.onclick=()=>{sl.files={};sl.pkg=null;renderSlots();checkReady();};
+    const clr=d.querySelector("[data-clear]");if(clr)clr.onclick=()=>{sl.files={};sl.pkg=null;sl.talk=null;renderSlots();checkReady();};
     const drop=d.querySelector("[data-drop]");
     drop.addEventListener("dragover",e=>{e.preventDefault();drop.classList.add("over");});
     drop.addEventListener("dragleave",()=>drop.classList.remove("over"));
@@ -723,8 +834,9 @@ async function addFiles(sl,files){
     else if(n==="world_timestamps.csv"){sl.files.time=f;sl.files.world=f;}
     else if(n==="info.json"){sl.files.info=f;sl.files.time=sl.files.time||f;}
     else if(/\.(mp4|mov|webm|m4v)$/.test(n)){if(/overlay/.test(f.webkitRelativePath||"")){msgs.push("Skipped a gaze-overlay video: use the plain scene video.");continue;}if(!sl.files.video||f.size>sl.files.video.size)sl.files.video=f;}
+    else if(/transcript/.test(n)&&/\.(json|csv)$/.test(n)){try{const tr=readTranscript(n,await f.text());if(tr&&tr.segs.length){sl.talk=tr;sl.talkName=f.name;}else msgs.push("That transcript file could not be read.");}catch(e){msgs.push("That transcript file could not be read.");}}
     else if(n.endsWith(".json")){
-      try{const j=JSON.parse(await f.text());if(j.format==="cybership-gaze-v1"){sl.pkg=j;sl.pkgName=f.name;if(j.label)sl.label=j.label;if(j.level)sl.level=j.level;if(j.role)sl.role=j.role;if(j.scenario&&j.scenario!==S.scen){sl.pkg=null;sl.warn=`That file was processed for Scenario ${j.scenario}. Choose Scenario ${j.scenario} on the home page to use it.`;}if(j.alarm_s!=null)sl.alarm=fmtAbs(j.alarm_s);}}catch(e){}
+      try{const j=JSON.parse(await f.text());if(j.format==="cybership-gaze-v1"){sl.pkg=j;sl.pkgName=f.name;if(j.label)sl.label=j.label;if(j.level)sl.level=j.level;if(j.role)sl.role=normRole(j.role);if(j.scenario&&j.scenario!==S.scen){sl.pkg=null;sl.warn=`That file was processed for Scenario ${j.scenario}. Choose Scenario ${j.scenario} on the home page to use it.`;}if(j.alarm_s!=null)sl.alarm=fmtAbs(j.alarm_s);}}catch(e){}
     }
   }
   renderSlots();
@@ -744,7 +856,7 @@ function slotState(sl){
 function checkReady(){
   let ready=0,bad=0;
   slots.forEach(sl=>{const st=slotState(sl);const m=document.querySelectorAll(".slot [data-msg]")[sl.i];
-    if(m&&!m.classList.contains("bad")){m.textContent=st.msg||st.warn||(st.ok?(st.mode==="pkg"?"Ready · processed file loads instantly":"Ready to map"):"");}
+    if(m&&!m.classList.contains("bad")){m.textContent=st.msg||st.warn||(st.ok?(st.mode==="pkg"?"Ready. The processed file loads instantly.":"Ready to map"):"");}
     if(st.ok)ready++;else if(!st.empty)bad++;});
   $("analyse").disabled=!(ready>0&&bad===0);
   $("goMsg").textContent=ready?`${ready} participant${ready>1?"s":""} ready`:"";
@@ -791,7 +903,7 @@ async function readRaw(sl,before,after,onStatus){
 }
 
 /* =====================================================================
-   COMPUTER VISION (opencv.js · AKAZE + RANSAC homography)
+   COMPUTER VISION (opencv.js | AKAZE + RANSAC homography)
    Runs in a Web Worker where possible, otherwise on the main thread.
    ===================================================================== */
 const CORE = String.raw`
@@ -915,7 +1027,7 @@ function finalisePackage(sl,raw,fps){
   return {format:"cybership-gaze-v1",created:new Date().toISOString(),scenario:S.scen,label:sl.label,level:sl.level,role:sl.role,alarm_s:raw.alarm,before:S.before,after:S.after,
     ref:{w:REF_W,h:REF_H,name:"Reference_Point.jpg"},video_offset:raw.videoOffset||0,mapping:{method:"AKAZE + RANSAC homography, local refinement",fps},
     samples:{t,x,y,sx:raw.bins.map(b=>b.sx==null?null:+b.sx.toFixed(1)),sy:raw.bins.map(b=>b.sy==null?null:+b.sy.toFixed(1))},
-    fixations:fix,blinks:raw.blinks,saccades:raw.sacc};
+    fixations:fix,blinks:raw.blinks,saccades:raw.sacc,video_offset:raw.videoOffset||0};
 }
 
 /* =====================================================================
@@ -925,7 +1037,7 @@ async function runAnalysis(){
   S.before=Math.max(0,+$("setBefore").value||30);S.after=Math.max(30,+$("setAfter").value||150);
   const fps=+$("setFps").value||5;
   const active=slots.filter(sl=>slotState(sl).ok);
-  const L=$("loader");L.classList.add("show");$("ldTitle").textContent="Preparing analysis";$("ldSub").textContent="Reading files…";
+  const L=$("loader");L.classList.add("show");$("ldTitle").textContent="Preparing analysis";$("ldSub").textContent="Reading files";
   $("ldProg").innerHTML=active.map((sl,i)=>`<div><div class="pl"><span style="color:${sl.color}">${esc(sl.label)}</span><span data-pt="${i}">waiting</span></div><div class="bar"><u data-pb="${i}" style="background:${sl.color}"></u></div></div>`).join("");
   const setP=(i,f,txt)=>{const b=document.querySelector(`[data-pb="${i}"]`),t=document.querySelector(`[data-pt="${i}"]`);if(b)b.style.width=(f*100).toFixed(1)+"%";if(t)t.textContent=txt;};
   try{
@@ -946,21 +1058,27 @@ async function runAnalysis(){
     $("ldTitle").textContent="Building the view";$("ldSub").textContent="";await sleep(250);
     afterLoad();
     L.classList.remove("show");
-    document.querySelectorAll("#nav .tabs button").forEach(b=>b.disabled=false);
+    document.querySelectorAll("#nav .tabs button").forEach(b=>b.disabled=false);auIdx=0;
     showPage("analysis");
     setTimeout(()=>{if(!S.playing)togglePlay();},1100);
+    setTimeout(startSpeech,2500);
   }catch(err){console.error(err);L.classList.remove("show");notify("Could not finish: "+(err.message||err),10000);}
 }
 
 function buildPart(sl,pkg,i){
   const n=pkg.samples.t.length;
-  pkg.scenario=pkg.scenario||S.scen;pkg.role=sl.role||pkg.role||"Other";pkg.level=sl.level||pkg.level;pkg.label=sl.label||pkg.label;
+  pkg.scenario=pkg.scenario||S.scen;pkg.role=normRole(sl.role||pkg.role||"Other");pkg.level=sl.level||pkg.level;pkg.label=sl.label||pkg.label;
   const p={role:pkg.role,label:pkg.label||sl.label,level:pkg.level||sl.level,color:sl.color||PAL[i],alarm:pkg.alarm_s,pkg,
     t:Float64Array.from(pkg.samples.t),x:new Float32Array(n),y:new Float32Array(n),valid:new Uint8Array(n),aoi:new Int16Array(n),
     fix:pkg.fixations||[],blinks:pkg.blinks||[],sacc:pkg.saccades||[],visible:true,dens:new Float32Array(GW*GH),lo:0,hi:0,fullMax:1,dt:0.1,video:null,videoReady:Promise.resolve()};
   for(let k=0;k<n;k++){const a=pkg.samples.x[k],b=pkg.samples.y[k];const ok=a!=null&&b!=null&&isFinite(a)&&isFinite(b);p.valid[k]=ok?1:0;p.x[k]=ok?a:0;p.y[k]=ok?b:0;}
   if(sl.files.video){p.videoReady=loadVideo(sl.files.video).then(v=>{p.video=v;v.preload="auto";}).catch(()=>{});}
   p.hasFix=p.fix.length>0;
+  const tr=sl.talk||pkg.transcript||null;
+  p.videoFile=sl.files.video||null;p.asr={state:"idle",msg:"",f:0};p.audio=null;
+  if(tr){pkg.transcript=tr;p.checked=!!tr.checked;p.asr.state="done";
+    p.talk=tr.segs.map(x=>({t0:x.t0-pkg.alarm_s,t1:Math.max(x.t1,x.t0+0.5)-pkg.alarm_s,text:x.text,set:!!x.tag,tag:x.tag||autoTag(x.text),ok:!!x.ok||!!tr.checked})).sort((a,b)=>a.t0-b.t0);}
+  else p.talk=null;
   return p;
 }
 
@@ -976,7 +1094,9 @@ function prepAOIs(){
   aoiOrder=S.aois.map((a,i)=>i).sort((i,j)=>area(S.aois[i])-area(S.aois[j]));
   S.parts.forEach(p=>{for(let i=0;i<p.t.length;i++)p.aoi[i]=p.valid[i]?hitAOI(p.x[i],p.y[i]):-2;
     p.fixAoi=p.fix.map(f=>f[3]==null?-2:hitAOI(f[3],f[4]));
-    p.m=computeMetrics(p);p.rub=scoreRubric(p.m);});
+    if(p.talk)p.talk.forEach(u=>{u.eyes=eyesAt(p,u.t0);});
+    p.m=computeMetrics(p);p.rub=scoreRubric(p.m,p.role);});
+  renderTalk();
   renderAOIList();renderResults();renderMetrics();drawTimeline();
 }
 
@@ -993,6 +1113,14 @@ function entropy(seq,n){
   for(let i=0;i<K;i++){if(!rows[i])continue;let h=0;for(let j=0;j<K;j++){const q=T[i][j]/rows[i];if(q>0)h-=q*Math.log2(q);}gte+=rows[i]/tot*h;}
   return [sge/Math.log2(n),gte/Math.log2(n)];
 }
+/* gaze in the 2 s before someone starts speaking: the area looked at most */
+function eyesAt(p,t){const a=lowerBound(p.t,t-2),b=lowerBound(p.t,t+0.3),c=new Map();for(let i=a;i<b;i++){const v=p.aoi[i];if(v>=0)c.set(v,(c.get(v)||0)+1);}
+  let best=-1,n=0;c.forEach((k,v)=>{if(k>n){n=k;best=v;}});return best>=0?S.aois[best].name:(b>a?"outside the areas":"no gaze data");}
+const isReport=u=>u.set?u.tag==="report":RE_REPORT.test(u.text);
+const isAction=u=>u.set?u.tag==="action":RE_ACTION.test(u.text);
+function talkMetrics(p){if(!p.talk)return null;const w=p.talk.filter(u=>u.t1>=0&&u.t0<=S.after);
+  const r=w.find(u=>isReport(u)&&u.t1>=0),a=w.find(u=>isAction(u)&&u.t1>=0);
+  return {n:w.length,firstReport:r?Math.max(0,r.t0):Infinity,reportEyes:r?r.eyes:"",reportText:r?r.text:"",firstAction:a?Math.max(0,a.t0):Infinity,actionText:a?a.text:"",questions:w.filter(u=>u.tag==="question"||RE_QUESTION.test(u.text)).length};}
 function aoiIndexByName(re){return S.aois.map((a,i)=>re.test(a.name)?i:-1).filter(i=>i>=0);}
 function computeMetrics(p){
   const end=S.after,phases={pre:[-S.before,0],early:[0,30],sustained:[30,end],alarm:[0,end]};
@@ -1043,93 +1171,134 @@ function computeMetrics(p){
   const src=p.fix.map((f,k)=>[f[0],p.fixAoi[k]]).filter(([t,a])=>t>=0&&t<end&&a>=0).map(([t,a])=>[t,cat(a)]).filter(x=>x[1]);
   let vN=0,vFirst=Infinity;for(let i=1;i<src.length;i++)if(src[i][1]!==src[i-1][1]){vN++;if(vFirst===Infinity)vFirst=src[i][0];}
   out.verifyRate=p.hasFix?vN/(end/60):NaN;out.verifyLat=p.hasFix?vFirst:NaN;
+  // helm task metrics
+  {const steer=new Set(aoiIndexByName(/overhead|compass|conning|steering|propulsion|helm/i)),rudd=new Set(aoiIndexByName(/overhead|conning|steering|propulsion/i)),fwd=new Set(aoiIndexByName(/forward window/i));
+   let mp=0,st=0,fw=0;const stT=[],fwT=[];
+   for(let i=s0;i<p.t.length&&p.t[i]<end;i++){const v=p.aoi[i];if(v===-2)continue;mp++;if(steer.has(v)){st++;stT.push(p.t[i]);}if(fwd.has(v)){fw++;fwT.push(p.t[i]);}}
+   const maxGap=ts=>{const tl=[0,...ts,end];let g=0;for(let i=1;i<tl.length;i++)g=Math.max(g,tl[i]-tl[i-1]);return g;};
+   out.steerShare=mp?100*st/mp:NaN;out.steerGap=mp?maxGap(stT):NaN;out.fwdShare=mp?100*fw/mp:NaN;out.fwdGap=mp?maxGap(fwT):NaN;
+   let r0=Infinity;for(let i=s0;i<p.t.length&&p.t[i]<end;i++){if(rudd.has(p.aoi[i])){r0=p.t[i];break;}}out.tRudder=r0;
+   let btw=0,lp=0;for(let i=1;i<seqA.length;i++){const a=seqA[i-1],b=seqA[i];if(a===b)continue;btw++;if((steer.has(a)&&fwd.has(b))||(steer.has(b)&&fwd.has(a)))lp++;}
+   out.loop=p.hasFix&&btw?100*lp/btw:NaN;}
+  out.talk=talkMetrics(p);
   { let mp=0,ec=0;for(let i=s0;i<p.t.length&&p.t[i]<end;i++){const v=p.aoi[i];if(v===-2)continue;mp++;if(v>=0&&/ecdis/i.test(S.aois[v].name))ec++;} out.ecdisShare=mp?100*ec/mp:NaN; }
   return out;
 }
 
 /* =====================================================================
-   RUBRIC v0.2 (provisional) · 9 rows × 0–3 · top band deliberately rare
+   RUBRIC v0.2 (provisional) | 9 rows × 0–3 | top band deliberately rare
    ===================================================================== */
 const RUB2=[
   {id:"orient",img:"console",why:"Experts reach task-relevant information sooner (meta-analysis of 296 effects).",src:"Gegenfurtner et al., 2011",name:"Orient to act",phase:"0–30 s",measure:"First look at the steering and propulsion controls",
    val:m=>m.tControls,show:v=>Number.isFinite(v)?v.toFixed(1)+" s":"never",
-   score:v=>v<=1?3:v<=5?2:v<=15?1:0,top:"within 1 s",bands:"3: ≤1 s · 2: ≤5 s · 1: ≤15 s · 0: later or never"},
+   score:v=>v<=1?3:v<=5?2:v<=15?1:0,top:"within 1 s",bands:"3: ≤1 s; 2: ≤5 s; 1: ≤15 s; 0: later or never"},
   {id:"verify",img:"radar",why:"Radar and the window are the checks an attacker can’t fake. Senior navigators recovered by fixing position from radar.",src:"Palbar Misas et al., 2024",name:"Independent verification",phase:"0–end",measure:"First look at a radar, an independent check on where the ship is going",
    val:m=>m.tRadar,show:v=>Number.isFinite(v)?v.toFixed(1)+" s":"never",
-   score:v=>v<=15?3:v<=30?2:v<=60?1:0,top:"within 15 s",bands:"3: ≤15 s · 2: ≤30 s · 1: ≤60 s · 0: later or never"},
+   score:v=>v<=15?3:v<=30?2:v<=60?1:0,top:"within 15 s",bands:"3: ≤15 s; 2: ≤30 s; 1: ≤60 s; 0: later or never"},
   {id:"focus",img:"conning",why:"Experts put more fixations on task-relevant areas and fewer on redundant ones.",src:"Gegenfurtner et al., 2011",name:"Focused diagnosis",phase:"0–30 s",measure:"Stationary gaze entropy (spread of gaze)",
-   val:m=>m.phases.early?m.phases.early.sge:NaN,show:(v,m)=>Number.isFinite(v)?`${v.toFixed(2)} · ${m.phases.early.visited} areas`:"–",
-   score:v=>!Number.isFinite(v)?null:v<=0.45?3:v<=0.60?2:v<=0.70?1:0,top:"0.45 or less",bands:"3: ≤0.45 · 2: ≤0.60 · 1: ≤0.70 · 0: higher"},
+   val:m=>m.phases.early?m.phases.early.sge:NaN,show:(v,m)=>Number.isFinite(v)?`${v.toFixed(2)} (${m.phases.early.visited} areas)`:"–",
+   score:v=>!Number.isFinite(v)?null:v<=0.45?3:v<=0.60?2:v<=0.70?1:0,top:"0.45 or less",bands:"3: ≤0.45; 2: ≤0.60; 1: ≤0.70; 0: higher"},
   {id:"cross",img:"stbdradar",why:"Expert pilots show higher transition entropy: varied, deliberate cross-checking.",src:"Lounis et al., 2021; Lan et al., 2026",name:"Cross-check structure",phase:"30 s–end",measure:"Gaze transition entropy (variety of planned moves)",
    val:m=>m.phases.sustained?m.phases.sustained.gte:NaN,show:v=>Number.isFinite(v)?v.toFixed(2):"–",
-   score:v=>!Number.isFinite(v)?null:v>=0.72?3:v>=0.62?2:v>=0.55?1:0,top:"0.72 or more",bands:"3: ≥0.72 · 2: ≥0.62 · 1: ≥0.55 · 0: lower"},
+   score:v=>!Number.isFinite(v)?null:v>=0.72?3:v>=0.62?2:v>=0.55?1:0,top:"0.72 or more",bands:"3: ≥0.72; 2: ≥0.62; 1: ≥0.55; 0: lower"},
   {id:"spread",img:"portwin",why:"Experience brings tighter gaze spread with more varied transitions.",src:"Entropy, 2025; Shiferaw et al., 2019",name:"Selective spread",phase:"30 s–end",measure:"Stationary gaze entropy (wide but prioritised)",
    val:m=>m.phases.sustained?m.phases.sustained.sge:NaN,show:v=>Number.isFinite(v)?v.toFixed(2):"–",
-   score:v=>!Number.isFinite(v)?null:(v>=0.78&&v<=0.86)?3:(v>=0.72&&v<=0.90)?2:(v>=0.65&&v<=0.95)?1:0,top:"0.78–0.86",bands:"3: 0.78–0.86 · 2: 0.72–0.90 · 1: 0.65–0.95 · 0: outside"},
+   score:v=>!Number.isFinite(v)?null:(v>=0.78&&v<=0.86)?3:(v>=0.72&&v<=0.90)?2:(v>=0.65&&v<=0.95)?1:0,top:"0.78–0.86",bands:"3: 0.78–0.86; 2: 0.72–0.90; 1: 0.65–0.95; 0: outside"},
   {id:"relevant",img:"ecdis",why:"Novices dwell on areas the task never needs.",src:"Atik & Arslan, 2019",name:"Task-relevant allocation",phase:"0–end",measure:"Share of placed gaze on navigation displays plus controls",
    val:m=>m.phases.alarm?(m.phases.alarm.group["Navigation displays"]+m.phases.alarm.group["Controls & panels"]):NaN,show:v=>Number.isFinite(v)?v.toFixed(0)+"%":"–",
-   score:v=>!Number.isFinite(v)?null:v>=80?3:v>=70?2:v>=55?1:0,top:"80% or more",bands:"3: ≥80% · 2: ≥70% · 1: ≥55% · 0: lower"},
+   score:v=>!Number.isFinite(v)?null:v>=80?3:v>=70?2:v>=55?1:0,top:"80% or more",bands:"3: ≥80%; 2: ≥70%; 1: ≥55%; 0: lower"},
   {id:"hub",img:"conning",why:"Experts keep task-specific scan sequences when the load rises.",src:"Lounis et al., 2021",name:"Hub-and-spoke cross-check",phase:"0–end",measure:"Share of moves linking the conning display to the controls or forward windows",
    val:m=>m.hub,show:v=>Number.isFinite(v)?v.toFixed(0)+"%":"–",
-   score:v=>!Number.isFinite(v)?null:v>=60?3:v>=45?2:v>=35?1:0,top:"60% or more",bands:"3: ≥60% · 2: ≥45% · 1: ≥35% · 0: lower"},
+   score:v=>!Number.isFinite(v)?null:v>=60?3:v>=45?2:v>=35?1:0,top:"60% or more",bands:"3: ≥60%; 2: ≥45%; 1: ≥35%; 0: lower"},
   {id:"lookout",img:"window",why:"Officers looked outside 41% of the time, trainees 18%.",src:"Bouyssou Chen et al., 2025",name:"Lookout kept",phase:"0–end",measure:"Longest gap without an outside glance, and outside share",
-   val:m=>[m.lookGap,m.phases.alarm?m.phases.alarm.group["Outside view"]:NaN],show:v=>`${v[0].toFixed(0)} s gap · ${v[1].toFixed(0)}% outside`,
-   score:v=>{const [g,s]=v;if(!Number.isFinite(s))return null;if(g<=25&&s>=8&&s<=25)return 3;if(g<=40&&s>=5&&s<=30)return 2;if(g<=60&&s>=5)return 1;return 0;},top:"gap ≤25 s and 8–25% outside",bands:"3: gap ≤25 s, 8–25% · 2: gap ≤40 s, 5–30% · 1: gap ≤60 s · 0: longer gap or under 5%"},
+   val:m=>[m.lookGap,m.phases.alarm?m.phases.alarm.group["Outside view"]:NaN],show:v=>`${v[0].toFixed(0)} s gap, ${v[1].toFixed(0)}% outside`,
+   score:v=>{const [g,s]=v;if(!Number.isFinite(s))return null;if(g<=25&&s>=8&&s<=25)return 3;if(g<=40&&s>=5&&s<=30)return 2;if(g<=60&&s>=5)return 1;return 0;},top:"gap ≤25 s and 8–25% outside",bands:"3: gap ≤25 s, 8–25%; 2: gap ≤40 s, 5–30%; 1: gap ≤60 s; 0: longer gap or under 5%"},
   {id:"lock",img:"overhead",why:"Stress pulls attention to salient displays and blocks switching: the signature of tunnelling.",src:"Eysenck et al., 2007; Dehais et al.",name:"No fixation lock",phase:"30 s–end",measure:"Lowest gaze transition entropy in any 30 s window",
    val:m=>m.minGte,show:v=>Number.isFinite(v)?v.toFixed(2):"–",
-   score:v=>!Number.isFinite(v)?null:v>=0.55?3:v>=0.45?2:v>=0.30?1:0,top:"0.55 or more",bands:"3: ≥0.55 · 2: ≥0.45 · 1: ≥0.30 · 0: lower"}
+   score:v=>!Number.isFinite(v)?null:v>=0.55?3:v>=0.45?2:v>=0.30?1:0,top:"0.55 or more",bands:"3: ≥0.55; 2: ≥0.45; 1: ≥0.30; 0: lower"}
 ];
 const RUB1=[
   {id:"detect",img:"radar",why:"The drift shows as radar overlay against ECDIS coastline. Senior navigators saw it almost at once, cadets after about 8 minutes.",src:"Palbar Misas et al., 2024",
    name:"Spot the mismatch",phase:"after onset",measure:"First look at a radar, the one source the spoof can't touch",
    val:m=>m.tRadar,show:v=>Number.isFinite(v)?v.toFixed(1)+" s":"never",
-   score:v=>v<=20?3:v<=60?2:v<=180?1:0,top:"within 20 s",bands:"3: ≤20 s · 2: ≤60 s · 1: ≤3 min · 0: later or never"},
+   score:v=>v<=20?3:v<=60?2:v<=180?1:0,top:"within 20 s",bands:"3: ≤20 s; 2: ≤60 s; 1: ≤3 min; 0: later or never"},
   {id:"vlat",img:"ecdis",why:"Detection depends on comparing independent sources; industry guidance lists the same cues.",src:"RMI Maritime Administrator, 2025",
    name:"First cross-check",phase:"after onset",measure:"First gaze move between independent sources (ECDIS, radar, window)",
    val:m=>m.verifyLat,show:v=>Number.isFinite(v)?v.toFixed(1)+" s":"none",
-   score:v=>!Number.isFinite(v)&&v!==Infinity?null:v<=30?3:v<=90?2:v<=240?1:0,top:"within 30 s",bands:"3: ≤30 s · 2: ≤90 s · 1: ≤4 min · 0: later or none"},
+   score:v=>!Number.isFinite(v)&&v!==Infinity?null:v<=30?3:v<=90?2:v<=240?1:0,top:"within 30 s",bands:"3: ≤30 s; 2: ≤90 s; 1: ≤4 min; 0: later or none"},
   {id:"vrate",img:"stbdradar",why:"Verification transitions are where expertise should show, and they can be trained (study hypothesis H2).",src:"Cyber-SHIP study, H2",
    name:"Verification rate",phase:"after onset",measure:"Moves between ECDIS, radar and window per minute",
    val:m=>m.verifyRate,show:v=>Number.isFinite(v)?v.toFixed(1)+" per min":"–",
-   score:v=>!Number.isFinite(v)?null:v>=6?3:v>=3?2:v>=1?1:0,top:"6 or more per minute",bands:"3: ≥6/min · 2: ≥3/min · 1: ≥1/min · 0: fewer"},
+   score:v=>!Number.isFinite(v)?null:v>=6?3:v>=3?2:v>=1?1:0,top:"6 or more per minute",bands:"3: ≥6/min; 2: ≥3/min; 1: ≥1/min; 0: fewer"},
   {id:"trust",img:"ecdis",why:"Automation bias is an attention problem; telling people to distrust equipment doesn't change where they look.",src:"Parasuraman & Manzey, 2010",
    name:"Calibrated trust",phase:"after onset",measure:"Share of placed gaze on ECDIS, the spoofed picture",
    val:m=>m.ecdisShare,show:v=>Number.isFinite(v)?v.toFixed(0)+"%":"–",
-   score:v=>!Number.isFinite(v)?null:v<=15?3:v<=25?2:v<=40?1:0,top:"15% or less",bands:"3: ≤15% · 2: ≤25% · 1: ≤40% · 0: more"},
+   score:v=>!Number.isFinite(v)?null:v<=15?3:v<=25?2:v<=40?1:0,top:"15% or less",bands:"3: ≤15%; 2: ≤25%; 1: ≤40%; 0: more"},
   {id:"cross",img:"stbdradar",why:"Expert pilots show higher transition entropy: varied, deliberate cross-checking.",src:"Lounis et al., 2021; Lan et al., 2026",
    name:"Cross-check structure",phase:"30 s–end",measure:"Gaze transition entropy (variety of planned moves)",
    val:m=>m.phases.sustained?m.phases.sustained.gte:NaN,show:v=>Number.isFinite(v)?v.toFixed(2):"–",
-   score:v=>!Number.isFinite(v)?null:v>=0.72?3:v>=0.62?2:v>=0.55?1:0,top:"0.72 or more",bands:"3: ≥0.72 · 2: ≥0.62 · 1: ≥0.55 · 0: lower"},
+   score:v=>!Number.isFinite(v)?null:v>=0.72?3:v>=0.62?2:v>=0.55?1:0,top:"0.72 or more",bands:"3: ≥0.72; 2: ≥0.62; 1: ≥0.55; 0: lower"},
   {id:"spread",img:"portwin",why:"Experience brings tighter gaze spread with more varied transitions.",src:"Entropy, 2025; Shiferaw et al., 2019",
    name:"Selective spread",phase:"30 s–end",measure:"Stationary gaze entropy (wide but prioritised)",
    val:m=>m.phases.sustained?m.phases.sustained.sge:NaN,show:v=>Number.isFinite(v)?v.toFixed(2):"–",
-   score:v=>!Number.isFinite(v)?null:(v>=0.78&&v<=0.86)?3:(v>=0.72&&v<=0.90)?2:(v>=0.65&&v<=0.95)?1:0,top:"0.78–0.86",bands:"3: 0.78–0.86 · 2: 0.72–0.90 · 1: 0.65–0.95 · 0: outside"},
+   score:v=>!Number.isFinite(v)?null:(v>=0.78&&v<=0.86)?3:(v>=0.72&&v<=0.90)?2:(v>=0.65&&v<=0.95)?1:0,top:"0.78–0.86",bands:"3: 0.78–0.86; 2: 0.72–0.90; 1: 0.65–0.95; 0: outside"},
   {id:"relevant1",img:"window",why:"Novices dwell on areas the task never needs; in a spoof, the sources that matter are the displays and the view outside.",src:"Atik & Arslan, 2019",
    name:"Task-relevant allocation",phase:"after onset",measure:"Share of placed gaze on navigation displays plus the outside view",
    val:m=>m.phases.alarm?(m.phases.alarm.group["Navigation displays"]+m.phases.alarm.group["Outside view"]):NaN,show:v=>Number.isFinite(v)?v.toFixed(0)+"%":"–",
-   score:v=>!Number.isFinite(v)?null:v>=85?3:v>=75?2:v>=60?1:0,top:"85% or more",bands:"3: ≥85% · 2: ≥75% · 1: ≥60% · 0: lower"},
+   score:v=>!Number.isFinite(v)?null:v>=85?3:v>=75?2:v>=60?1:0,top:"85% or more",bands:"3: ≥85%; 2: ≥75%; 1: ≥60%; 0: lower"},
   {id:"lookout",img:"window",why:"Officers looked outside 41% of the time, trainees 18%. In fog the view still anchors the picture.",src:"Bouyssou Chen et al., 2025",
    name:"Lookout kept",phase:"after onset",measure:"Longest gap without an outside glance, and outside share",
-   val:m=>[m.lookGap,m.phases.alarm?m.phases.alarm.group["Outside view"]:NaN],show:v=>`${v[0].toFixed(0)} s gap · ${v[1].toFixed(0)}% outside`,
-   score:v=>{const [g,s]=v;if(!Number.isFinite(s))return null;if(g<=30&&s>=15&&s<=40)return 3;if(g<=60&&s>=8)return 2;if(g<=120&&s>=5)return 1;return 0;},top:"gap ≤30 s and 15–40% outside",bands:"3: gap ≤30 s, 15–40% · 2: gap ≤60 s, ≥8% · 1: gap ≤2 min · 0: longer gap or under 5%"},
+   val:m=>[m.lookGap,m.phases.alarm?m.phases.alarm.group["Outside view"]:NaN],show:v=>`${v[0].toFixed(0)} s gap, ${v[1].toFixed(0)}% outside`,
+   score:v=>{const [g,s]=v;if(!Number.isFinite(s))return null;if(g<=30&&s>=15&&s<=40)return 3;if(g<=60&&s>=8)return 2;if(g<=120&&s>=5)return 1;return 0;},top:"gap ≤30 s and 15–40% outside",bands:"3: gap ≤30 s, 15–40%; 2: gap ≤60 s, ≥8%; 1: gap ≤2 min; 0: longer gap or under 5%"},
   {id:"lock",img:"overhead",why:"Stress pulls attention to salient displays and blocks switching: the signature of tunnelling.",src:"Eysenck et al., 2007; Dehais et al.",
    name:"No fixation lock",phase:"30 s–end",measure:"Lowest gaze transition entropy in any 30 s window",
    val:m=>m.minGte,show:v=>Number.isFinite(v)?v.toFixed(2):"–",
-   score:v=>!Number.isFinite(v)?null:v>=0.55?3:v>=0.45?2:v>=0.30?1:0,top:"0.55 or more",bands:"3: ≥0.55 · 2: ≥0.45 · 1: ≥0.30 · 0: lower"}
+   score:v=>!Number.isFinite(v)?null:v>=0.55?3:v>=0.45?2:v>=0.30?1:0,top:"0.55 or more",bands:"3: ≥0.55; 2: ≥0.45; 1: ≥0.30; 0: lower"}
 ];
-const RUBRICS={1:RUB1,2:RUB2};
-const rubric=()=>RUBRICS[S.scen];
-const PRIORITIES={2:["verify","orient","lock","focus","cross","hub","relevant","lookout","spread"],1:["detect","vlat","vrate","trust","lock","cross","lookout","relevant1","spread"]};
-function scoreRubric(m){
-  const rows=rubric().map(r=>{const v=r.val(m);const s=r.score(v);return {r,v,s,txt:r.show(v,m)};});
+/* Helmsman profile: built from the helm task (follow orders, hold the course on rudder angle, rate of turn and the ship's head, keep a visual lookout, report to the Pilot or Master). */
+const BPG="ICS Bridge Procedures Guide, 2022";
+const H_STEER={id:"h_steer",img:"console",why:"The helm task is to hold the ordered course. Heading, rudder angle and rate of turn are the helmsman's feedback loop, so most gaze should sit on them.",src:BPG,
+   name:"Steering picture",phase:"0–end",measure:"Share of placed gaze on steering instruments (rudder angle, rate of turn, heading, helm)",
+   val:m=>m.steerShare,show:v=>Number.isFinite(v)?v.toFixed(0)+"%":"–",
+   score:v=>!Number.isFinite(v)?null:v>=75?3:v>=60?2:v>=45?1:0,top:"75% or more",bands:"3: ≥75%; 2: ≥60%; 1: ≥45%; 0: lower"};
+const H_RHYTHM={id:"h_rhythm",img:"overhead",why:"Course keeping is continuous. A long gap away from the steering instruments lets heading error grow unseen.",src:BPG,
+   name:"Heading check rhythm",phase:"0–end",measure:"Longest gap without a look at the steering instruments",
+   val:m=>m.steerGap,show:v=>Number.isFinite(v)?v.toFixed(0)+" s gap":"–",
+   score:v=>!Number.isFinite(v)?null:v<=3?3:v<=8?2:v<=15?1:0,top:"3 s or less",bands:"3: ≤3 s; 2: ≤8 s; 1: ≤15 s; 0: longer"};
+const H_AHEAD={id:"h_ahead",img:"window",why:"A helmsman also steers by eye: the forward mast against a fixed mark confirms the swing, and the view ahead is part of the all-round lookout.",src:BPG+"; Bouyssou Chen et al., 2025",
+   name:"Ship's head and lookout",phase:"0–end",measure:"Longest gap without a forward glance, and forward-window share",
+   val:m=>[m.fwdGap,m.fwdShare],show:v=>`${v[0].toFixed(0)} s gap, ${v[1].toFixed(0)}% forward`,
+   score:v=>{const [g,s]=v;if(!Number.isFinite(s))return null;if(g<=20&&s>=15)return 3;if(g<=35&&s>=10)return 2;if(g<=60&&s>=5)return 1;return 0;},top:"gap ≤20 s, 15%+ forward",bands:"3: gap ≤20 s, ≥15%; 2: gap ≤35 s, ≥10%; 1: gap ≤60 s, ≥5%; 0: longer gap or under 5%"};
+const H_LOOP={id:"h_loop",img:"conning",why:"Steering is a closed loop: apply helm, read the rudder angle and rate of turn, watch the head move against a mark. Expert scan paths keep these task-specific links under load.",src:"Lounis et al., 2021; "+BPG,
+   name:"Instrument and window loop",phase:"0–end",measure:"Share of gaze moves linking steering instruments and the forward windows",
+   val:m=>m.loop,show:v=>Number.isFinite(v)?v.toFixed(0)+"%":"–",
+   score:v=>!Number.isFinite(v)?null:v>=40?3:v>=30?2:v>=20?1:0,top:"40% or more",bands:"3: ≥40%; 2: ≥30%; 1: ≥20%; 0: lower"};
+const H_LOCK={id:"h_lock",img:"overhead",why:"Stress pulls attention to one salient display and blocks switching. For a helmsman that means steering on one dial and losing the head and the lookout.",src:"Eysenck et al., 2007; Dehais et al.",
+   name:"No fixation lock",phase:"30 s–end",measure:"Lowest gaze transition entropy in any 30 s window",
+   val:m=>m.minGte,show:v=>Number.isFinite(v)?v.toFixed(2):"–",
+   score:v=>!Number.isFinite(v)?null:v>=0.50?3:v>=0.40?2:v>=0.25?1:0,top:"0.50 or more",bands:"3: ≥0.50; 2: ≥0.40; 1: ≥0.25; 0: lower"};
+const H_COMMS={id:"h_comms",img:"console",needsTalk:true,why:"The helmsman repeats back every order and reports steering concerns to the Pilot or Master. Gaze cannot show this, so it is coded from the bridge audio.",src:BPG,
+   name:"Report to the Pilot or Master",phase:"0–end",measure:"Time to the first spoken report of the problem (from the transcript)",
+   val:m=>m.talk?m.talk.firstReport:NaN,show:v=>Number.isFinite(v)?v.toFixed(1)+" s":v===Infinity?"no report":"Needs a transcript",
+   score:v=>Number.isNaN(v)?null:v<=3?3:v<=10?2:v<=30?1:0,top:"within 3 s",bands:"3: ≤3 s; 2: ≤10 s; 1: ≤30 s; 0: later or none. Needs a transcript; check it by hand."};
+const HELM1=[H_STEER,H_RHYTHM,H_AHEAD,H_LOOP,H_LOCK,H_COMMS];
+const HELM2=HELM1;
+const RUBRICS={command:{1:RUB1,2:RUB2},helm:{1:HELM1,2:HELM2}};
+const PROFILE_NAME={command:"Command team profile (Master, Pilot, OOW, Navigation)",helm:"Helmsman profile"};
+const rubricFor=role=>RUBRICS[profileOf(role)][S.scen];
+const PRIORITIES={2:["verify","orient","lock","focus","cross","hub","relevant","lookout","spread","h_comms","h_rhythm","h_steer","h_loop","h_ahead","h_lock"],1:["detect","vlat","vrate","trust","lock","cross","lookout","relevant1","spread","h_comms","h_rhythm","h_steer","h_loop","h_ahead","h_lock"]};
+function scoreRubric(m,role){
+  const rows=rubricFor(role).map(r=>{const v=r.val(m);const s=r.score(v);return {r,v,s,txt:r.show(v,m)};});
   const scored=rows.filter(x=>x.s!==null);const total=scored.reduce((a,x)=>a+x.s,0),max=scored.length*3;
-  return {rows,total,max};
+  rows.forEach(x=>{x.manual=!!(x.r.needsTalk&&!m.talk);});
+  const missing=rows.filter(x=>x.s===null&&!x.manual).length,manual=rows.filter(x=>x.manual).length;
+  return {rows,total,max,missing,manual,profile:profileOf(role)};
 }
 const bandOf=(t,max)=>{const f=t/max;return f>=0.82?"Exemplary":f>=0.6?"Proficient":f>=0.35?"Developing":"Novice pattern";};
 const TRAIN={
   detect:(v)=>({h:"Radar-overlay habit",p:`Make overlaying radar on ECDIS and checking the coastline part of every scan and every watch handover. ${Number.isFinite(v)?`First radar look after onset today: ${v.toFixed(0)} s.`:"No radar look recorded today."} Target: within 20 s.`,why:"In earlier Cyber-SHIP runs the drift showed as radar overlay against charted coastline. Seniors saw it almost at once; cadets took about 8 minutes (Palbar Misas et al., 2024)."}),
   vlat:(v)=>({h:"Parallel index routine",p:`Set parallel index lines on radar for the passage and check them against ECDIS. Any divergence triggers a radar or visual fix. ${Number.isFinite(v)?`First cross-check today: ${v.toFixed(0)} s after onset.`:"No cross-check between independent sources today."} Target: within 30 s.`,why:"Experienced navigators recovered from the spoof with parallel indexing and manual radar fixes."}),
-  vrate:(v)=>({h:"Three-source cross-check drill",p:`Practise an ECDIS → radar → window rhythm, saying out loud whether the three agree. ${Number.isFinite(v)?`Today: ${v.toFixed(1)} cross-checks per minute.`:""} Target: 3 or more per minute.`,why:"Verification is a behaviour, so it can be drilled. The study predicts it is where expertise shows (H2)."}),
+  vrate:(v)=>({h:"Three-source cross-check drill",p:`Practise a steady rhythm of ECDIS, radar, then window, saying out loud whether the three agree. ${Number.isFinite(v)?`Today: ${v.toFixed(1)} cross-checks per minute.`:""} Target: 3 or more per minute.`,why:"Verification is a behaviour, so it can be drilled. The study predicts it is where expertise shows (H2)."}),
   trust:(v)=>({h:"Unannounced spoof drills",p:`Run variable, unannounced spoof scenarios so trainees learn that ECDIS can be wrong while looking valid. ${Number.isFinite(v)?`Today ${v.toFixed(0)}% of gaze sat on ECDIS.`:""} Target: 25% or less.`,why:"Automation bias isn't fixed by instructions (Parasuraman & Manzey, 2010); variable scenarios improve responses to surprise (Landman et al., 2018)."}),
   relevant1:(v)=>({h:"Own-gaze feedback debrief",p:`After each run, show the trainee their heat map beside an expert's and point out time spent away from chart, radar and window. ${Number.isFinite(v)?`Today: ${v.toFixed(0)}% on displays and outside.`:""} Target: 75% or more.`,why:"Feed-back eye-movement training accelerates efficient search in military simulation."}),
   verify:(v)=>({h:"Independent-source check drill",p:`On any steering, position or heading alarm, call out a radar range-and-bearing check before trusting the conning display or ECDIS. Run 10 short alarm onsets per session and time the first radar look. ${Number.isFinite(v)?`First radar look today: ${v.toFixed(0)} s.`:"No radar look recorded today."} Target: within 15 s.`,why:"When systems are compromised, radar and the view outside are the checks an attacker can’t fake. Experienced navigators use their aids to verify what they see."}),
@@ -1140,6 +1309,12 @@ const TRAIN={
   hub:(v)=>({h:"Hub-and-spoke scan routine",p:`Teach a loop that returns to the conning display after each check of the controls, window or radar. Debrief with this tool's area strip. ${Number.isFinite(v)?`Hub-and-spoke share today: ${v.toFixed(0)}%.`:""} Target: 45% or more.`,why:"Experts keep task-specific scan sequences under load; novices lose them."}),
   relevant:(v)=>({h:"Own-gaze feedback debrief",p:`After each run, show the trainee their heat map and area strip beside an expert's and set one target. ${Number.isFinite(v)?`Share on displays and controls today: ${v.toFixed(0)}%.`:""} Target: 70% or more.`,why:"Feed-back eye-movement training accelerates efficient search in military simulation."}),
   lookout:(v)=>({h:"Lookout rhythm",p:`Build a habit of an outside glance at least every 20–25 s during alarm handling, cued by the end of each control action. Longest gap today: ${v[0].toFixed(0)} s, outside share ${v[1].toFixed(0)}%.`,why:"Keeping the outside picture protects against tunnelling onto displays."}),
+  h_steer:(v)=>({h:"Steering picture drill",p:`On the simulator, the instructor calls small course changes and the helmsman reads heading, rudder angle and rate of turn aloud after each one, then repeats the order back. ${Number.isFinite(v)?`Gaze on steering instruments today: ${v.toFixed(0)}%.`:""} Target: ${v>=60?"75%":"60%"} or more.`,why:"Holding the ordered course is the core helm task; reading the instruments aloud makes the check visible and trainable."}),
+  h_rhythm:(v)=>({h:"Heading check rhythm",p:`Practise a short cycle of rudder angle, rate of turn, heading, then the bow, paced by a soft tone every few seconds. Fade the tone over sessions. ${Number.isFinite(v)?`Longest gap away from the steering instruments today: ${v.toFixed(0)} s.`:""} Target: ${Number.isFinite(v)&&v<=8?"3 s":"8 s"} or less.`,why:"A steady rhythm keeps heading error small and leaves room for the lookout."}),
+  h_comms:(v)=>({h:"Call it early",p:`Practise a fixed first report the moment the steering feels wrong: "Rudder not answering, hard to port, rate of turn ten". Then repeat back every order. ${Number.isFinite(v)?`First report today: ${v.toFixed(1)} s after the alarm.`:"No spoken report found in today's transcript."} Target: within ${Number.isFinite(v)&&v<=10?"3":"10"} s.`,why:"The helmsman is expected to advise the OOW of any steering concern. A set phrase removes the hesitation of deciding what to say."}),
+  h_ahead:(v)=>({h:"Steer by the mast",p:`Pick a fixed mark beyond the forward mast and practise small course changes by eye, then confirm on the compass. Longest gap without a forward glance today: ${v[0].toFixed(0)} s, forward share ${v[1].toFixed(0)}%. Target: ${v[0]<=35&&v[1]>=10?"gap of 20 s or less with 15% or more forward":"gap of 35 s or less with 10% or more forward"}.`,why:"Steering by eye keeps the head and the lookout in the scan, not only the dials."}),
+  h_loop:(v)=>({h:"Closed-loop steering",p:`For every helm order, say the loop aloud: helm applied, rudder angle read, rate of turn read, head moving against the mark. ${Number.isFinite(v)?`Instrument and window links today: ${v.toFixed(0)}% of gaze moves.`:""} Target: ${Number.isFinite(v)&&v>=30?"40%":"30%"} or more.`,why:"Naming each step builds the scan sequence that experts keep under load (Lounis et al., 2021)."}),
+  h_lock:(v)=>({h:"Lift-and-look prompts",p:`An instructor cue fires whenever gaze stays on one dial for 15 s, prompting a deliberate check of the rudder angle, rate of turn and the bow. Fade the prompts over sessions. ${Number.isFinite(v)?`Lowest cross-check entropy today: ${v.toFixed(2)}.`:""} Target: stay above ${Number.isFinite(v)&&v>=0.40?"0.50":"0.40"}.`,why:"Attentional tunnelling shows as long dwells on one source; cognitive countermeasures can break it."}),
   spread:(v)=>({h:"Priority scan map",p:`Brief the four priority areas for an alarm (conning display, controls, forward window, radar) and practise scanning those, not everything. ${Number.isFinite(v)?`Spread after 30 s today: ${v.toFixed(2)} (target 0.78–0.86).`:""}`,why:"Experts fixate task-relevant areas more and redundant areas less."})
 };
 function trainingFor(p){
@@ -1174,7 +1349,7 @@ function buildViews(){
   const list=S.view==="overlay"?[null]:S.view==="split"?S.parts:vis();
   for(const p of list){
     const w=document.createElement("div");w.className="view";const c=document.createElement("canvas");w.appendChild(c);
-    const tag=document.createElement("div");tag.className="tag";tag.innerHTML=(p?[p]:S.parts).map(q=>`<span style="color:${q.color}">● ${esc(q.label)}</span>`).join("");
+    const tag=document.createElement("div");tag.className="tag";tag.innerHTML=(p?[p]:S.parts).map(q=>`<span style="color:${q.color};display:inline-flex;align-items:center;gap:6px"><i style="width:8px;height:8px;border-radius:50%;background:${q.color}"></i>${esc(q.label)}</span>`).join("");
     const st=document.createElement("div");st.className="status";w.appendChild(tag);w.appendChild(st);
     let sceneBox=null;
     if(p&&S.view.startsWith("single")&&p.video&&S.showScene){sceneBox=document.createElement("div");sceneBox.className="scene";sceneBox.appendChild(p.video);const s=document.createElement("span");s.textContent="Scene camera";sceneBox.appendChild(s);w.appendChild(sceneBox);}
@@ -1189,7 +1364,7 @@ function buildViews(){
 function sizeViews(){
   const dpr=Math.min(2,window.devicePixelRatio||1);
   for(const v of views){const w=v.canvas.clientWidth||1200;v.canvas.width=Math.round(w*dpr);v.canvas.height=Math.round(w*dpr*REF_H/REF_W);}
-  const tl=$("timeline"),w=tl.clientWidth||1200,rows=Math.max(1,S.parts.length);tl.width=Math.round(w*dpr);tl.height=Math.round((40+30*rows)*dpr);tl.style.height=(40+30*rows)+"px";
+  const tl=$("timeline"),w=tl.clientWidth||1200,rows=Math.max(1,S.parts.length),hh=34+tlRow()*rows;tl.width=Math.round(w*dpr);tl.height=Math.round(hh*dpr);tl.style.height=hh+"px";
   drawAll(false);
 }
 function colourHeat(v){
@@ -1220,7 +1395,7 @@ function drawView(v){
       ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fillStyle=p.color;ctx.fill();ctx.lineWidth=Math.max(1.5,W/900);ctx.strokeStyle="#fff";ctx.stroke();
       ctx.beginPath();ctx.arc(x,y,r+ctx.lineWidth,0,7);ctx.strokeStyle="#000a";ctx.lineWidth=1;ctx.stroke();}}}
   if(S.dragRect){const d=S.dragRect;ctx.strokeStyle="#fff";ctx.setLineDash([4,3]);ctx.lineWidth=2;ctx.strokeRect(Math.min(d.x0,d.x1)*sx,Math.min(d.y0,d.y1)*sy,Math.abs(d.x1-d.x0)*sx,Math.abs(d.y1-d.y0)*sy);ctx.setLineDash([]);}
-  const on=S.t>=0&&S.t<=S.after;v.status.className="status"+(on?" on":"");v.status.textContent=on?`${E().active} · ${mmss(S.t)} of ${mmss(S.after)}`:S.t<0?`Before ${E().ev}`:"Window over";
+  const on=S.t>=0&&S.t<=S.after;v.status.className="status"+(on?" on":"");v.status.textContent=on?`${E().active} | ${mmss(S.t)} of ${mmss(S.after)}`:S.t<0?`Before ${E().ev}`:"Window over";
 }
 function syncScene(){for(const v of views){if(!v.scene)continue;const p=v.scene,vid=p.video;if(!vid)continue;
   const target=p.alarm+S.t-(p.pkg.video_offset||0);
@@ -1231,10 +1406,12 @@ function syncScene(){for(const v of views){if(!v.scene)continue;const p=v.scene,
    TIMELINE
    ===================================================================== */
 const TL={left:118,right:14};
+const hasTalk=()=>S.parts.some(p=>p.talk);
+const tlRow=()=>hasTalk()?40:30;
 function drawTimeline(){
   const c=$("timeline"),ctx=c.getContext("2d"),dpr=c.width/(c.clientWidth||1),w=c.width/dpr,rows=S.parts;
   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,c.width,c.height);ctx.scale(dpr,dpr);
-  const X=t=>TL.left+(t-S.tMin)/(S.tMax-S.tMin)*(w-TL.left-TL.right),top=22,rh=30,bot=top+rh*Math.max(1,rows.length);
+  const X=t=>TL.left+(t-S.tMin)/(S.tMax-S.tMin)*(w-TL.left-TL.right),top=22,rh=tlRow(),bot=top+rh*Math.max(1,rows.length);
   ctx.font="500 12px Inter,system-ui,sans-serif";ctx.textBaseline="middle";
   ctx.fillStyle="rgba(255,90,90,.10)";ctx.fillRect(X(0),top-6,X(S.tMax)-X(0),bot-top+8);
   ctx.fillStyle="#93a3b5";ctx.textAlign="center";const step=S.tMax-S.tMin>240?60:30;
@@ -1242,6 +1419,8 @@ function drawTimeline(){
   rows.forEach((p,r)=>{const y=top+r*rh;ctx.textAlign="left";ctx.fillStyle=p.color;ctx.font="600 13px Inter,system-ui,sans-serif";ctx.fillText(p.label.length>14?p.label.slice(0,13)+"…":p.label,2,y+11);
     ctx.fillStyle="#0a0e13";ctx.fillRect(TL.left,y,w-TL.left-TL.right,22);
     for(let i=0;i<p.t.length;i++){const x0=X(p.t[i]),x1=X(p.t[i]+p.dt);ctx.fillStyle=aoiColor(p.aoi[i]);ctx.fillRect(x0,y,Math.max(1,x1-x0+.5),22);}
+    if(p.talk){ctx.fillStyle="#0a0e13";ctx.fillRect(TL.left,y+25,w-TL.left-TL.right,7);
+      for(const u of p.talk){if(u.t1<S.tMin||u.t0>S.tMax)continue;const a=X(Math.max(S.tMin,u.t0)),b=X(Math.min(S.tMax,u.t1));ctx.fillStyle=TAG_COL[u.tag];ctx.fillRect(a,y+25,Math.max(2,b-a),7);}}
     if(S.hoverAOI>=0){ctx.fillStyle="#fff";for(let i=0;i<p.t.length;i++)if(p.aoi[i]===S.hoverAOI)ctx.fillRect(X(p.t[i]),y+23,Math.max(1.5,X(p.t[i]+p.dt)-X(p.t[i])),3);}});
   ctx.fillStyle="#ff5a5a";ctx.fillRect(X(0)-1,top-8,2,bot-top+10);
   if(S.from>S.tMin){ctx.fillStyle="rgba(10,14,19,.55)";ctx.fillRect(TL.left,top-2,X(S.from)-TL.left,bot-top);}
@@ -1249,7 +1428,7 @@ function drawTimeline(){
 }
 (function(){const c=$("timeline");let down=false;const seekT=e=>{const r=c.getBoundingClientRect(),w=r.width;const t=S.tMin+(e.clientX-r.left-TL.left)/(w-TL.left-TL.right)*(S.tMax-S.tMin);setTime(Math.max(S.tMin,Math.min(S.tMax,t)));};
   c.addEventListener("pointerdown",e=>{down=true;c.setPointerCapture(e.pointerId);seekT(e);});c.addEventListener("pointermove",e=>{if(down)seekT(e);});c.addEventListener("pointerup",()=>down=false);})();
-function legend(){$("legend").innerHTML=Object.entries(GROUPS).map(([k,c])=>`<span><i style="background:${c};${k==="Not mapped"?"outline:1px solid #2e3f52":""}"></i>${k}</span>`).join("")+`<span class="hint">Strips show which area each person was looking at, moment by moment. Click or drag to move · Space plays · ← → steps 1 s</span>`;}
+function legend(){$("legend").innerHTML=Object.entries(GROUPS).map(([k,c])=>`<span><i style="background:${c};${k==="Not mapped"?"outline:1px solid #2e3f52":""}"></i>${k}</span>`).join("")+(hasTalk()?`<span style="margin-left:10px;color:var(--faint)">Speech:</span>`+Object.keys(TAG_NAME).map(k=>`<span><i style="background:${TAG_COL[k]};height:4px"></i>${TAG_NAME[k]}</span>`).join(""):"")+`<span class="hint">Strips show which area each person was looking at, moment by moment. Click or drag to move. Space plays or pauses; the arrow keys step 1 s.</span>`;}
 
 /* =====================================================================
    RESULTS (raw data)
@@ -1266,9 +1445,9 @@ function renderResults(){
     used.sort((A,B)=>st.reduce((t,s)=>t+(s.cnt.get(B.i)||0)/Math.max(1,s.mapped),0)-st.reduce((t,s)=>t+(s.cnt.get(A.i)||0)/Math.max(1,s.mapped),0));
     h+=`<div class="gh"><i style="background:${GROUPS[g]}"></i>${g}</div>`;
     for(const o of used){h+=`<div class="brow${o.i===S.hoverAOI?" hl":""}" data-aoi="${o.i}"><div class="nm" title="${esc(o.a.name)}">${esc(o.a.name)}</div><div class="pair">`+
-      st.map(s=>{const c=s.cnt.get(o.i)||0,pc=s.mapped?100*c/s.mapped:0;return `<div class="bar"><u style="width:${(pc/maxPc*78).toFixed(1)}%;background:${s.p.color}"></u>${pc.toFixed(0)}% · ${(c*s.p.dt).toFixed(1)} s</div>`;}).join("")+`</div></div>`;}}
+      st.map(s=>{const c=s.cnt.get(o.i)||0,pc=s.mapped?100*c/s.mapped:0;return `<div class="bar"><u style="width:${(pc/maxPc*78).toFixed(1)}%;background:${s.p.color}"></u>${pc.toFixed(0)}% (${(c*s.p.dt).toFixed(1)} s)</div>`;}).join("")+`</div></div>`;}}
   $("bars").innerHTML=h;
-  $("barsNote").innerHTML=`Outside any area: ${st.map(s=>`<span style="color:${s.p.color}">${esc(s.p.label)} ${(s.mapped?100*(s.cnt.get(-1)||0)/s.mapped:0).toFixed(0)}%</span>`).join(" · ")}.`+(unused.length?` Not looked at yet: ${unused.map(esc).join(", ")}.`:"");
+  $("barsNote").innerHTML=`Outside any area: ${st.map(s=>`<span style="color:${s.p.color}">${esc(s.p.label)} ${(s.mapped?100*(s.cnt.get(-1)||0)/s.mapped:0).toFixed(0)}%</span>`).join(" | ")}.`+(unused.length?` Not looked at yet: ${unused.map(esc).join(", ")}.`:"");
   $("bars").querySelectorAll(".brow").forEach(r=>{r.onmouseenter=()=>{S.hoverAOI=+r.dataset.aoi;drawAll(false,true);};r.onmouseleave=()=>{S.hoverAOI=-1;drawAll(false,true);};});
   // first looks (up to current time)
   const looked=S.aois.map((a,i)=>({a,i,f:S.parts.map(p=>{const v=p.m.first[i];return v!==undefined&&v<=S.t?v:undefined;})})).filter(o=>o.f.some(v=>v!==undefined));
@@ -1292,7 +1471,7 @@ function renderMetrics(){
   h+=[...GROUP_ORDER,"Other"].map(g=>`<tr><td><i style="display:inline-block;width:9px;height:9px;border-radius:2px;background:${GROUPS[g]};margin-right:6px"></i>${g}</td>${phs.map(ph=>P.map(p=>{const v=p.m.phases[ph]?p.m.phases[ph].group[g]:NaN;return isFinite(v)?`<td>${v.toFixed(0)}%</td>`:`<td class="dash">–</td>`;}).join("")).join("")}</tr>`).join("");
   h+=`</tbody></table>`;$("metricsTable").innerHTML=h;
   drawTC();
-  $("saveBtns").innerHTML=P.map((p,i)=>`<button class="btn" data-save="${i}">Save processed file · ${esc(p.label)}</button>`).join("");
+  $("saveBtns").innerHTML=P.map((p,i)=>`<button class="btn" data-save="${i}">Save processed file | ${esc(p.label)}</button>`).join("");
   document.querySelectorAll("[data-save]").forEach(b=>b.onclick=()=>{const p=P[+b.dataset.save];download(`${safe(p.label)}_cybership_processed.json`,JSON.stringify(p.pkg),"application/json");});
 }
 function drawTC(){
@@ -1316,16 +1495,18 @@ function ring(score,max,color){const r=38,c=2*Math.PI*r,f=score/max;return `<svg
 function renderFeedback(){
   const P=S.parts;if(!P.length)return;
   $("chips2").innerHTML=$("chips").innerHTML;
-  $("fbSub").textContent=`${E().tag} · ${E().title} · gaze rubric v0.3 (provisional) · 9 dimensions, 0–3 each, maximum 27. The top band is set to be rare.`;
+  const profs=[...new Set(P.map(p=>p.rub.profile))];
+  $("fbSub").textContent=`${E().tag} | ${E().title} | gaze rubric v0.4 (provisional) | Each dimension scored 0 to 3. The dimensions follow the participant's role, and the top band is set to be rare.`+(profs.length>1?" These two participants hold different roles, so compare percentages and bands rather than raw totals.":"");
   $("fbgrid").style.setProperty("--n",P.length);
   $("fbgrid").innerHTML=P.map(p=>{const R=p.rub,tr=trainingFor(p);
     return `<section class="card"><div class="score">${ring(R.total,R.max,p.color)}<div><h2><i style="background:${p.color}"></i>${esc(p.label)}</h2>
-      <div class="band"><b>${bandOf(R.total,R.max)}</b> · ${esc(p.role)} · ${esc(p.level)} · ${Math.round(100*R.total/R.max)}%</div>
-      ${/helmsman|other/i.test(p.role)?`<div class="band" style="font-size:12.5px;color:#ffc27a">Bands are set for watchkeeping roles. Read ${esc(p.role.toLowerCase())} scores with care.</div>`:""}
-      <div class="band" style="font-size:12.5px">${R.max<27?`${(27-R.max)/3} dimension(s) not scored: fixations.csv missing.`:"All 9 dimensions scored."}</div></div></div>
-      <div class="scroll"><table class="rub"><thead><tr><th>Dimension</th><th>Result</th><th>Score</th></tr></thead><tbody>${R.rows.map(x=>`<tr><td><b>${x.r.name}</b> <span style="color:var(--faint);font-size:12px">${x.r.phase}</span><small>${x.r.measure}</small></td><td class="v">${x.s===null?"–":x.txt}<small>Top band: ${x.r.top}</small></td><td>${x.s===null?'<span style="color:var(--faint)">n/a</span>':`<span class="pips" style="--c:${p.color}">${[0,1,2].map(k=>`<i class="${k<x.s?"f":""}"></i>`).join("")}</span> ${x.s}`}</td></tr>`).join("")}</tbody></table></div>
-      <div class="train"><h3>Two training priorities</h3>${tr.length?tr.map((t,k)=>`<div class="tcard"><div class="k">PRIORITY ${k+1} · ${t.row.r.name.toUpperCase()} · SCORE ${t.row.s} OF 3</div><h4>${t.h}</h4><p>${esc(t.p)}</p><div class="why">${esc(t.why)}</div></div>`).join(""):`<p class="note">Every scored dimension is in the top band.</p>`}</div></section>`;}).join("");
-  $("caveat").innerHTML=`<b>How to read these scores.</b> The rubric is provisional (v0.3, ${E().tag}). Its bands come from the direction of findings in eye-tracking research (expertise, gaze entropy, attentional tunnelling) and from two pilot recordings, with the top band set high so a full score is rare. Use the scores to structure a debrief, not to certify anyone, until the bands are checked against more navigators and scenario outcomes. <details style="margin-top:8px"><summary style="cursor:pointer;color:var(--ink)">Band thresholds</summary><ul style="margin:8px 0 0;padding-left:18px">${rubric().map(r=>`<li><b>${r.name}</b> (${r.phase}): ${r.bands}</li>`).join("")}</ul></details>`;
+      <div class="band"><b>${bandOf(R.total,R.max)}</b> | ${esc(p.role)} | ${esc(p.level)} | ${Math.round(100*R.total/R.max)}%</div>
+      <div class="band" style="font-size:12.5px">${PROFILE_NAME[R.profile]}: ${R.rows.filter(x=>!x.r.needsTalk).length} dimensions from gaze${R.rows.some(x=>x.r.needsTalk)?(R.manual?", 1 from speech (needs a transcript)":", 1 from speech"):""}, maximum ${R.max}.${R.missing?` ${R.missing} not scored: fixations.csv missing.`:""}</div>
+      ${p.role==="Other"?`<div class="band" style="font-size:12.5px;color:#ffc27a">Scored on the command team profile. Read with care for other roles.</div>`:""}</div></div>
+      ${commsBlock(p)}
+      <div class="scroll"><table class="rub"><thead><tr><th>Dimension</th><th>Result</th><th>Score</th></tr></thead><tbody>${R.rows.map(x=>`<tr><td><b>${x.r.name}</b> <span style="color:var(--faint);font-size:12px">${x.r.phase}</span><small>${x.r.measure}</small></td><td class="v">${x.manual?`<span style="color:var(--faint)">${x.txt}</span>`:x.s===null?"–":x.txt}<small>Top band: ${x.r.top}</small></td><td>${x.manual?'<span style="color:var(--faint)">Audio</span>':x.s===null?'<span style="color:var(--faint)">n/a</span>':`<span class="pips" style="--c:${p.color}">${[0,1,2].map(k=>`<i class="${k<x.s?"f":""}"></i>`).join("")}</span> ${x.s}`}</td></tr>`).join("")}</tbody></table></div>
+      <div class="train"><h3>Two training priorities</h3>${tr.length?tr.map((t,k)=>`<div class="tcard"><div class="k">PRIORITY ${k+1} &nbsp;|&nbsp; ${t.row.r.name.toUpperCase()} &nbsp;|&nbsp; SCORE ${t.row.s} OF 3</div><h4>${t.h}</h4><p>${esc(t.p)}</p><div class="why">${esc(t.why)}</div></div>`).join(""):`<p class="note">Every scored dimension is in the top band.</p>`}</div></section>`;}).join("");
+  $("caveat").innerHTML=`<b>How to read these scores.</b> The rubric is provisional (v0.4, ${E().tag}). Master, Pilot, Officer of the Watch and Navigation roles are scored on the full command team profile; the helmsman is scored on a shorter profile built around the helm task. Its bands come from the direction of findings in eye-tracking research (expertise, gaze entropy, attentional tunnelling) and from two pilot recordings, with the top band set high so a full score is rare. Use the scores to structure a debrief, not to certify anyone, until the bands are checked against more navigators and scenario outcomes. <details style="margin-top:8px"><summary style="cursor:pointer;color:var(--ink)">Band thresholds</summary>${profs.map(pf=>`<div style="margin-top:10px;color:var(--ink)">${PROFILE_NAME[pf]}</div><ul style="margin:6px 0 0;padding-left:18px">${RUBRICS[pf][S.scen].map(r=>`<li><b>${r.name}</b> (${r.phase}): ${r.bands}</li>`).join("")}</ul>`).join("")}</details>`;
 }
 
 /* =====================================================================
@@ -1333,7 +1514,7 @@ function renderFeedback(){
    ===================================================================== */
 function renderAOIList(){const box=$("aoilist");box.innerHTML="";
   S.aois.forEach((a,i)=>{const r=document.createElement("div");r.className="aoirow";
-    r.innerHTML=`<input type="text" value="${esc(a.name)}"><select>${GROUP_ORDER.map(g=>`<option ${g===a.group?"selected":""}>${g}</option>`).join("")}</select><button title="Delete">✕</button>`;
+    r.innerHTML=`<input type="text" value="${esc(a.name)}"><select>${GROUP_ORDER.map(g=>`<option ${g===a.group?"selected":""}>${g}</option>`).join("")}</select><button title="Delete" aria-label="Delete area"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
     const[nm,gr,del]=r.querySelectorAll("input,select,button");
     nm.onchange=()=>{a.name=nm.value;prepAOIs();drawAll(false);};gr.onchange=()=>{a.group=gr.value;prepAOIs();drawAll(false);};del.onclick=()=>{S.aois.splice(i,1);prepAOIs();drawAll(false);};
     r.onmouseenter=()=>{S.hoverAOI=i;drawAll(false,true);};r.onmouseleave=()=>{S.hoverAOI=-1;drawAll(false,true);};box.appendChild(r);});}
@@ -1369,7 +1550,7 @@ function bindStatic(){
   $("showScene").onchange=e=>{S.showScene=e.target.checked;buildViews();};
   $("play").onclick=togglePlay;$("back").onclick=()=>setTime(S.from);$("toAlarm").onclick=()=>setTime(0);
   document.addEventListener("click",e=>{const t=$("tune");if(t.open&&!t.contains(e.target))t.open=false;});
-  $("drawAOI").onclick=()=>{S.drawing=!S.drawing;$("drawAOI").textContent=S.drawing?"Drag on the photo…":"Draw area";if(S.drawing)views[0].canvas.scrollIntoView({behavior:"smooth",block:"center"});};
+  $("drawAOI").onclick=()=>{S.drawing=!S.drawing;$("drawAOI").textContent=S.drawing?"Drag on the photo":"Draw area";if(S.drawing)views[0].canvas.scrollIntoView({behavior:"smooth",block:"center"});};
   $("aoiReset").onclick=()=>{S.aois=JSON.parse(JSON.stringify(DEFAULT_AOIS));prepAOIs();drawAll(false);};
   $("aoiExport").onclick=()=>download("cybership_aois.json",JSON.stringify({refW:REF_W,refH:REF_H,aois:S.aois},null,1),"application/json");
   $("aoiImport").onclick=()=>$("fileAOI").click();
@@ -1382,7 +1563,8 @@ function bindStatic(){
   new ResizeObserver(()=>{if(currentPage==="analysis")sizeViews();}).observe($("views"));
 }
 function metricsCSV(){let out="participant,level,phase,measure,value\n";
-  for(const p of S.parts){for(const [ph,o] of Object.entries(p.m.phases)){if(!o)continue;for(const [k,l] of MROWS)out+=`"${p.label}","${p.level}","${PH_LABEL[ph]}","${l}",${isFinite(o[k])?o[k].toFixed(3):""}\n`;
+  for(const p of S.parts){
+    if(p.m.talk){const t=p.m.talk,v=x=>Number.isFinite(x)?x.toFixed(2):"";out+=`"${p.label}","${p.level}","Speech","First report (s)",${v(t.firstReport)}\n"${p.label}","${p.level}","Speech","First action stated (s)",${v(t.firstAction)}\n"${p.label}","${p.level}","Speech","Questions",${t.questions}\n`;}for(const [ph,o] of Object.entries(p.m.phases)){if(!o)continue;for(const [k,l] of MROWS)out+=`"${p.label}","${p.level}","${PH_LABEL[ph]}","${l}",${isFinite(o[k])?o[k].toFixed(3):""}\n`;
       for(const g of [...GROUP_ORDER,"Other"])out+=`"${p.label}","${p.level}","${PH_LABEL[ph]}","Share: ${g} (%)",${o.group[g].toFixed(2)}\n`;}
     S.aois.forEach((a,i)=>{out+=`"${p.label}","${p.level}","Whole alarm","First look: ${a.name} (s)",${p.m.first[i]!==undefined?p.m.first[i].toFixed(2):""}\n`;});
     p.rub.rows.forEach(x=>{out+=`"${p.label}","${p.level}","Rubric","${x.r.name}",${x.s===null?"":x.s}\n`;});out+=`"${p.label}","${p.level}","Rubric","Total (of ${p.rub.max})",${p.rub.total}\n`;}
@@ -1399,8 +1581,8 @@ function composite(target){
   const x=c.getContext("2d");x.fillStyle="#0a0e13";x.fillRect(0,0,W,H);
   x.fillStyle="#e9eef4";x.font="700 30px Inter,system-ui";x.textBaseline="middle";x.fillText(S.t<0?`${E().Ev} in ${fmtAbs(-S.t)}`:`${E().Ev} ${fmt(S.t)}`,28,head/2);
   let lx=W-28;x.font="600 20px Inter,system-ui";x.textAlign="right";
-  [...S.parts].reverse().forEach(p=>{const t=`● ${p.label}`;x.fillStyle=p.color;x.fillText(t,lx,head/2);lx-=x.measureText(t).width+28;});x.textAlign="left";
-  x.fillStyle="#93a3b5";x.font="500 16px Inter,system-ui";x.fillText(`Cyber-SHIP Lab · University of Plymouth · ${E().tag}: ${E().title}`,28,head/2+28);
+  [...S.parts].reverse().forEach(p=>{const t=p.label;x.fillStyle=p.color;x.fillText(t,lx,head/2);const tw=x.measureText(t).width;x.beginPath();x.arc(lx-tw-12,head/2,6,0,7);x.fill();lx-=tw+48;});x.textAlign="left";
+  x.fillStyle="#93a3b5";x.font="500 16px Inter,system-ui";x.fillText(`Cyber-SHIP Lab | University of Plymouth | ${E().tag}: ${E().title}`,28,head/2+28);
   let y=head;vs.forEach((cv,i)=>{x.drawImage(cv,0,y,W,vh[i]);y+=vh[i]+8;});x.drawImage(tl,0,y+8,W,th);
   return c;
 }
@@ -1427,22 +1609,181 @@ function stopRecording(cancel){if(!rec)return;rec.cancel=!!cancel;if(S.playing)t
    ===================================================================== */
 let last=0,lastTable=0;
 function setTime(t){S.t=t;drawAll();syncScene();}
-function togglePlay(){S.playing=!S.playing;$("play").textContent=S.playing?"❚❚":"▶";$("play").setAttribute("aria-label",S.playing?"Pause":"Play");
+function togglePlay(){S.playing=!S.playing;$("play").innerHTML=S.playing?PAUSE_SVG:PLAY_SVG;$("play").setAttribute("aria-label",S.playing?"Pause":"Play");
   if(S.playing){if(S.t>=S.tMax-0.01)S.t=S.from;last=performance.now();requestAnimationFrame(tick);}syncScene();}
 function tick(now){if(!S.playing)return;S.t=Math.min(S.tMax,S.t+(now-last)/1000*S.speed);last=now;drawAll(true,false,now);syncScene();
-  if(rec){$("recTxt").textContent=`Recording… ${Math.round(100*(S.t-S.from)/(S.tMax-S.from))}%`;}
+  if(rec){$("recTxt").textContent=`Recording ${Math.round(100*(S.t-S.from)/(S.tMax-S.from))}%`;}
   if(S.t>=S.tMax){togglePlay();if(rec)setTimeout(()=>stopRecording(false),300);}else requestAnimationFrame(tick);}
 function drawAll(updateHeat=true,light=false,now=performance.now()){
   if(!S.parts.length)return;
   if(updateHeat)S.parts.forEach(updateDensity);views.forEach(drawView);drawTimeline();
   $("clockMain").textContent=S.t<0?`${E().Ev} in ${fmtAbs(-S.t)}`:`${E().Ev} ${fmt(S.t)}`;
-  $("clockSub").textContent=S.parts.map(p=>`${p.label} recording ${fmtAbs(S.t+p.alarm)}`).join(" · ");
+  $("clockSub").textContent=S.parts.map(p=>`${p.label} recording ${fmtAbs(S.t+p.alarm)}`).join(" | ");
   if(rec)composite(rec.cv);
+  drawCaptions();
   if(!light&&(!S.playing||now-lastTable>400)){renderResults();lastTable=now;}
 }
+/* =====================================================================
+   SPEECH: live captions, transcript list, communication summary
+   ===================================================================== */
+let capKey="",talkNow="";
+function currentUtt(p){if(!p.talk)return null;let best=null;for(const u of p.talk){if(u.t0<=S.t+0.05){if(S.t<=u.t1+2.5)best=u;}else break;}return best;}
+function drawCaptions(){
+  const box=$("captions");if(!hasTalk()){if(box.innerHTML)box.innerHTML="";return;}
+  const cur=S.parts.map(p=>p.talk?currentUtt(p):null),key=cur.map(u=>u?u.t0:"-").join("|");
+  if(key!==capKey){capKey=key;
+    box.innerHTML=S.parts.map((p,i)=>{const u=cur[i];if(!p.talk)return `<div class="cap idle"><div class="who"><i style="background:${p.color}"></i>${esc(p.label)}</div><span></span><div class="txt">No transcript loaded</div><span></span></div>`;
+      return u?`<div class="cap"><div class="who"><i style="background:${p.color}"></i>${esc(p.label)}</div><span class="stag ${u.tag}">${TAG_NAME[u.tag]}</span><div class="txt" title="${esc(u.text)}">${esc(u.text)}</div><div class="eyes">Eyes on ${esc(u.eyes)}</div></div>`
+        :`<div class="cap idle"><div class="who"><i style="background:${p.color}"></i>${esc(p.label)}</div><span></span><div class="txt">Not speaking</div><span></span></div>`;}).join("");}
+}
+function renderTalk(){capKey="";if(currentPage==="audio")renderAudio();}
+function commsBlock(p){const t=p.m.talk;
+  if(!t)return `<div class="comms"><div style="grid-column:1/-1"><span>Communication</span><small>${p.asr&&/load|read|run/.test(p.asr.state)?"Transcribing in the background. These numbers appear when it finishes.":"No speech available. Load the scene video with this participant's files to transcribe it."}</small></div></div>`;
+  const f=v=>Number.isFinite(v)?`+${v.toFixed(1)} s`:"none";
+  return `<div class="comms"><div><span>First report of the problem</span><b>${f(t.firstReport)}</b><small>${t.reportEyes?"Eyes on "+esc(t.reportEyes):""}</small></div><div><span>First action stated</span><b>${f(t.firstAction)}</b><small class="clip" title="${esc(t.actionText)}">${esc(t.actionText)}</small></div><div><span>Questions asked</span><b>${t.questions}</b><small>${t.n} lines after the ${E().ev}</small></div>${p.checked?"":`<div style="grid-column:1/-1;border-style:dashed"><small style="color:#ffc27a">Provisional: the transcript has not been confirmed on the Audio page.</small></div>`}</div>`;}
+/* =====================================================================
+   SPEECH PIPELINE: video audio -> trim to the window -> transcribe in a worker
+   ===================================================================== */
+const ASR_MODEL=new URLSearchParams(location.search).get("asr")||"small.en";
+let asrWorker=null,asrBusy=false,asrGen=0,asrPending=false;
+function setAsr(p,state,msg,f){p.asr={state,msg:msg||"",f:f||0};if(currentPage==="audio"&&auIdx===S.parts.indexOf(p))auStatus();if(currentPage==="feedback"&&/done|error|none/.test(state))renderFeedback();}
+async function decodeWindow(p){
+  // decode the scene video's audio track at 16 kHz and keep only the analysis window
+  const buf=await p.videoFile.arrayBuffer();
+  const ac=new OfflineAudioContext(1,16000,16000);const ab=await ac.decodeAudioData(buf);
+  const off=p.pkg.video_offset||0,a=Math.max(0,Math.round((p.alarm+S.tMin-off)*16000)),b=Math.min(ab.length,Math.round((p.alarm+S.tMax-off)*16000));
+  if(b-a<16000)throw new Error("The video has no audio in the analysis window.");
+  return {pcm:ab.getChannelData(0).slice(a,b),t0:a/16000+off-p.alarm};
+}
+async function startSpeech(){
+  const g=++asrGen;if(asrBusy){asrPending=true;return;}asrBusy=true;
+  for(const p of S.parts){if(g!==asrGen)break;
+    if(!p.videoFile){if(!p.talk)setAsr(p,"none","No scene video loaded, so there is no audio to transcribe.");continue;}
+    try{
+      if(!p.audio){setAsr(p,"read","Reading the audio from the scene video",0.02);p.audio=await decodeWindow(p);}
+      if(p.talk){
+        setAsr(p,"done");
+        if(currentPage==="audio"&&auP()===p){
+          $("auList").querySelectorAll('[data-a="play"]').forEach(button=>button.disabled=false);
+          auWave();
+        }
+        continue;
+      }
+      if(location.protocol==="file:"){setAsr(p,"error","Transcription needs the app opened from a web address (GitHub Pages or a local server), not as a file.");continue;}
+      await runAsr(p);
+    }catch(err){console.error(err);setAsr(p,"error","Could not transcribe: "+(err.message||err));}
+  }
+  asrBusy=false;if(asrPending){asrPending=false;startSpeech();}
+}
+function runAsr(p){return new Promise((res,rej)=>{
+  if(!asrWorker)asrWorker=new Worker("assets/asr/asr-worker.js");
+  const id=Math.random();p.talk=[];p.checked=false;
+  asrWorker.onmessage=e=>{const m=e.data;if(m.id!==id)return;
+    if(m.type==="progress")setAsr(p,m.phase==="load"?"load":"run",m.msg,m.phase==="load"?0.05+0.25*m.f:m.phase==="vad"?0.3+0.1*m.f:0.4+0.6*m.f);
+    else if(m.type==="line"){addUtt(p,m.seg);}
+    else if(m.type==="done"){p.asrModel=m.model;setAsr(p,"done");speechChanged(p);res();}
+    else if(m.type==="error"){rej(new Error(m.message));}};
+  asrWorker.onerror=e=>rej(new Error(e.message||"speech worker failed"));
+  const pcm=p.audio.pcm.slice();
+  asrWorker.postMessage({type:"run",id,pcm,t0:p.alarm+p.audio.t0,model:ASR_MODEL},[pcm.buffer]);
+});}
+function addUtt(p,seg){const u={t0:seg.t0-p.alarm,t1:seg.t1-p.alarm,text:seg.text,set:false,tag:autoTag(seg.text),ok:false};u.eyes=eyesAt(p,u.t0);p.talk.push(u);p.talk.sort((a,b)=>a.t0-b.t0);speechChanged(p,true);}
+function speechChanged(p,light){
+  p.talk=p.talk.filter(u=>u.text.trim()||!u.ok);
+  p.m=computeMetrics(p);p.rub=scoreRubric(p.m,p.role);
+  p.pkg.transcript={checked:!!p.checked,model:p.asrModel||"",segs:p.talk.map(u=>({t0:+(u.t0+p.alarm).toFixed(2),t1:+(u.t1+p.alarm).toFixed(2),text:u.text,tag:u.set?u.tag:"",ok:!!u.ok}))};
+  capKey="";if(currentPage==="analysis"){legend();const tl=$("timeline");if(tl.style.height!==(34+tlRow()*S.parts.length)+"px")sizeViews();else drawAll(false,true);}
+  if(currentPage==="audio"){if(light==="quiet"){auStatus();auWave();}else if(light)auAppend();else renderAudio();}
+}
+
+/* =====================================================================
+   AUDIO PAGE: listen, correct, tag and confirm
+   ===================================================================== */
+let auIdx=0,auCtx=null,auSrc=null,auPlay=null,auRaf=0;
+const PLAY_SM='<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>';
+const STOP_SM='<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="1.5" fill="currentColor"/></svg>';
+function auP(){return S.parts[auIdx]||S.parts[0];}
+function renderAudio(){
+  if(!S.parts.length)return;if(auIdx>=S.parts.length)auIdx=0;
+  $("auSub").textContent=`Speech from the microphone on the glasses, transcribed on this computer. Only the analysis window is transcribed (${S.before} s before to ${S.after} s after the ${E().ev}). Listen to each line, correct the words and the tag, and tick it when it is right.`;
+  renderAudioHead();
+  auStatus();auList();auWave();
+}
+function renderAudioHead(){
+  $("auWho").innerHTML=S.parts.map((p,i)=>`<button class="${i===auIdx?"on":""}" data-i="${i}"><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${p.color};margin-right:7px"></i>${esc(p.label)}${p.checked?'<span class="pill ok">Confirmed</span>':""}</button>`).join("");
+  $("auWho").querySelectorAll("button").forEach(b=>b.onclick=()=>{auStop();auIdx=+b.dataset.i;renderAudio();});
+}
+function auStatus(){const p=auP();if(!p)return;const a=p.asr||{state:"idle"},bar=$("auBar").parentNode;
+  const busy=/read|load|run/.test(a.state);bar.classList.toggle("off",!busy);$("auBar").style.width=(100*(a.f||0)).toFixed(0)+"%";
+  const n=p.talk?p.talk.length:0,ok=p.talk?p.talk.filter(u=>u.ok).length:0;
+  $("auStatus").innerHTML=busy?`<b>${esc(a.msg)}</b>. Lines appear below as they are transcribed. You can keep working on other pages.`
+    :a.state==="error"||a.state==="none"?`<b>${esc(a.msg)}</b>`
+    :p.checked?`<b>Confirmed.</b> ${n} lines. The speech measures and scores use this transcript.`
+    :n?`<b>Ready to check.</b> ${ok} of ${n} lines ticked.`:a.state==="idle"?`<b>Waiting.</b> This recording is transcribed after the one before it.`:`<b>No speech found</b> in the analysis window.`;
+  $("auCount").textContent=n?`${ok} of ${n} ticked`:"";
+  $("auConfirm").disabled=!n||busy;$("auConfirm").textContent=p.checked?"Confirmed":"Confirm transcript";
+  $("auAdd").disabled=busy||!p.talk;$("auCsv").disabled=!n;
+  $("auNote").textContent=`Transcribed by machine (${p.asrModel||"Whisper "+ASR_MODEL+", in the browser"}). The microphone hears everyone near the wearer, so these are the words around this person, not only their own. Tags are set by keyword: Report (a problem stated), Action (an order or decision), Question, Talk. Save the processed file to keep your corrections.`;
+}
+function auRowHTML(u,k,canPlay){
+  return `<div class="arow${u.ok?" ok":""}" data-k="${k}"><button class="pl" data-a="play" ${canPlay?"":"disabled"} aria-label="Play this line">${PLAY_SM}</button>
+    <div class="tm"><button data-a="early" title="0.2 s earlier">&minus;</button><span>${fmt(u.t0)}</span><button data-a="late" title="0.2 s later">+</button></div>
+    <input type="text" data-a="text" value="${esc(u.text)}" aria-label="Transcript line">
+    <select data-a="tag">${Object.keys(TAG_NAME).map(t=>`<option value="${t}" ${t===u.tag?"selected":""}>${TAG_NAME[t]}</option>`).join("")}</select>
+    <div class="eyes">Eyes on<b>${esc(u.eyes||"")}</b></div>
+    <label class="ck"><input type="checkbox" data-a="ok" ${u.ok?"checked":""}> Correct</label></div>`;}
+function auList(){const p=auP(),L=$("auList");
+  if(!p.talk||!p.talk.length){L.innerHTML=`<div class="auempty">${p.asr&&/read|load|run/.test(p.asr.state)?"Transcribing. Lines will appear here.":p.asr&&p.asr.state==="done"?"No speech was found in the analysis window.":"No transcript yet."}</div>`;return;}
+  const canPlay=!!p.audio;
+  L.innerHTML=`<div class="arow hd"><span></span><span>Time</span><span>What was said</span><span>Tag</span><span>Gaze before speaking</span><span>Checked</span></div>`+p.talk.map((u,k)=>auRowHTML(u,k,canPlay)).join("");
+  L.querySelectorAll(".arow[data-k]").forEach(bindRow);
+}
+let auDirty=false;
+function auAppend(){const L=$("auList");if(L.contains(document.activeElement)&&document.activeElement.tagName!=="BUTTON"){auDirty=true;auWave();auStatus();return;}auList();auWave();auStatus();}
+$("auList").addEventListener("focusout",()=>setTimeout(()=>{if(auDirty&&!$("auList").contains(document.activeElement)){auDirty=false;auList();}},50));
+function bindRow(r){const p=auP(),u=()=>p.talk[+r.dataset.k];
+  r.querySelector('[data-a=play]').onclick=()=>auPlayLine(+r.dataset.k);
+  const nudge=d=>{const x=u();x.t0+=d;x.t1+=d;x.eyes=eyesAt(p,x.t0);r.querySelector(".tm span").textContent=fmt(x.t0);r.querySelector(".eyes b").textContent=x.eyes;unTick(x);speechChanged(p,"quiet");};
+  r.querySelector('[data-a=early]').onclick=()=>nudge(-0.2);r.querySelector('[data-a=late]').onclick=()=>nudge(0.2);
+  const unTick=x=>{x.ok=false;r.classList.remove("ok");r.querySelector('[data-a=ok]').checked=false;if(p.checked){p.checked=false;renderAudioHead();}};
+  const tx=r.querySelector('[data-a=text]');tx.onchange=()=>{const x=u();x.text=tx.value.trim();if(!x.set){x.tag=autoTag(x.text);r.querySelector('[data-a=tag]').value=x.tag;}unTick(x);speechChanged(p,"quiet");};
+  tx.onkeydown=e=>{if(e.key==="Enter"){tx.blur();}};
+  r.querySelector('[data-a=tag]').onchange=e=>{const x=u();x.tag=e.target.value;x.set=true;unTick(x);speechChanged(p,"quiet");};
+  r.querySelector('[data-a=ok]').onchange=e=>{const x=u();x.ok=e.target.checked;r.classList.toggle("ok",x.ok);if(!x.ok&&p.checked){p.checked=false;renderAudioHead();}speechChanged(p,"quiet");};
+}
+function auWave(){const c=$("auWave"),p=auP(),dpr=window.devicePixelRatio||1,w=c.clientWidth||1000,h=96;c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);
+  const x=c.getContext("2d");x.scale(dpr,dpr);x.clearRect(0,0,w,h);
+  const X=t=>(t-S.tMin)/(S.tMax-S.tMin)*w;
+  if(p.talk)for(const u of p.talk){x.fillStyle=TAG_COL[u.tag]+"33";x.fillRect(X(u.t0),0,Math.max(2,X(u.t1)-X(u.t0)),h);x.fillStyle=TAG_COL[u.tag];x.fillRect(X(u.t0),h-4,Math.max(2,X(u.t1)-X(u.t0)),4);}
+  if(p.audio){const a=p.audio.pcm,n=a.length,per=Math.max(1,Math.floor(n/w));let peak=1e-4;for(let i=0;i<n;i+=8)peak=Math.max(peak,Math.abs(a[i]));
+    x.fillStyle="#8fa3b8";for(let px=0;px<w;px++){const t=S.tMin+px/w*(S.tMax-S.tMin),i0=Math.round((t-p.audio.t0)*16000);if(i0<0||i0>=n)continue;let mx=0;for(let i=i0;i<Math.min(n,i0+per);i+=2)mx=Math.max(mx,Math.abs(a[i]));const y=Math.min(1,mx/peak)*(h/2-8);x.fillRect(px,h/2-y,1,Math.max(1,2*y));}}
+  else{x.fillStyle="#5c6b7c";x.font="13px Inter,system-ui,sans-serif";x.fillText("Load the scene video to hear the audio",14,h/2+4);}
+  x.fillStyle="#ff5a5a";x.fillRect(X(0)-1,0,2,h);
+  if(auPlay){x.fillStyle="#fff";x.fillRect(X(auPlay.pos)-1,0,2,h);}
+}
+$("auWave").addEventListener("click",e=>{const p=auP();if(!p.audio)return;const r=e.currentTarget.getBoundingClientRect(),t=S.tMin+(e.clientX-r.left)/r.width*(S.tMax-S.tMin);auPlayFrom(t,S.tMax,-1);});
+function auStop(){if(auSrc){try{auSrc.onended=null;auSrc.stop();}catch(e){}auSrc=null;}cancelAnimationFrame(auRaf);auPlay=null;
+  document.querySelectorAll(".arow .pl").forEach(b=>b.innerHTML=PLAY_SM);document.querySelectorAll(".arow.now").forEach(r=>r.classList.remove("now"));if(currentPage==="audio")auWave();}
+function auPlayLine(k){const p=auP(),u=p.talk[k];if(auPlay&&auPlay.k===k){auStop();return;}auPlayFrom(u.t0-0.2,u.t1+0.3,k);}
+function auPlayFrom(t0,t1,k){const p=auP();if(!p.audio)return;auStop();
+  auCtx=auCtx||new AudioContext();const a=p.audio.pcm,buf=auCtx.createBuffer(1,a.length,16000);buf.copyToChannel(a,0);
+  const off=Math.max(0,t0-p.audio.t0),dur=Math.max(0.2,t1-t0);auSrc=auCtx.createBufferSource();auSrc.buffer=buf;auSrc.connect(auCtx.destination);
+  const st=auCtx.currentTime;auSrc.start(0,off,dur);auSrc.onended=()=>auStop();auPlay={k,pos:t0};
+  if(k>=0){const r=document.querySelector(`.arow[data-k="${k}"]`);if(r){r.classList.add("now");r.querySelector(".pl").innerHTML=STOP_SM;}}
+  const tick=()=>{if(!auPlay)return;auPlay.pos=t0+(auCtx.currentTime-st);auWave();
+    if(k<0){const p2=auP();const i=p2.talk?p2.talk.findIndex(u=>auPlay.pos>=u.t0&&auPlay.pos<=u.t1):-1;document.querySelectorAll(".arow[data-k]").forEach(r=>r.classList.toggle("now",+r.dataset.k===i));}
+    auRaf=requestAnimationFrame(tick);};tick();}
+$("auAdd").onclick=()=>{const p=auP();if(!p.talk)return;const t=auPlay?auPlay.pos:0;auStop();const u={t0:t,t1:t+2,text:"",set:false,tag:"other",ok:false};u.eyes=eyesAt(p,t);p.talk.push(u);p.talk.sort((a,b)=>a.t0-b.t0);p.checked=false;speechChanged(p);
+  const k=p.talk.indexOf(u),r=document.querySelector(`.arow[data-k="${k}"] input[type=text]`);if(r){r.scrollIntoView({block:"center"});r.focus();}};
+$("auConfirm").onclick=()=>{const p=auP();if(!p.talk||!p.talk.length)return;
+  const open=p.talk.filter(u=>!u.ok).length;if(open&&!confirm(`${open} line${open>1?"s are":" is"} not ticked yet. Confirm all lines as correct?`))return;
+  p.talk.forEach(u=>u.ok=true);p.checked=true;speechChanged(p);};
+$("auCsv").onclick=()=>{const p=auP();if(!p.talk)return;const q=v=>`"${String(v).replace(/"/g,'""')}"`;
+  download(`${safe(p.label)}_transcript.csv`,"start_s,end_s,text,tag,checked,eyes_on\n"+p.talk.map(u=>[(u.t0+p.alarm).toFixed(2),(u.t1+p.alarm).toFixed(2),q(u.text),u.tag,u.ok?1:0,q(u.eyes||"")].join(",")).join("\n"),"text/csv");};
+$("auSave").onclick=()=>{const p=auP();download(`${safe(p.label)}_cybership_processed.json`,JSON.stringify(p.pkg),"application/json");};
 function afterLoad(){
-  $("chips").innerHTML=S.parts.map(p=>`<div class="chip"><i style="background:${p.color}"></i>${esc(p.label)} <small>${esc(p.role)} · ${esc(p.level)} · ${E().evS.toLowerCase()} at ${mmss(p.alarm)}</small></div>`).join("");
-  $("anTitle").textContent=`Where they looked after the ${E().ev}`;$("anSub").textContent=`${E().tag} · ${E().title}`;
+  $("chips").innerHTML=S.parts.map(p=>`<div class="chip"><i style="background:${p.color}"></i>${esc(p.label)} <small>${esc(p.role)} | ${esc(p.level)} | ${E().evS.toLowerCase()} at ${mmss(p.alarm)}</small></div>`).join("");
+  $("anTitle").textContent=`Where they looked after the ${E().ev}`;$("anSub").textContent=`${E().tag} | ${E().title}`;
   $("flTitle").textContent=`First look after the ${E().ev}`;$("flSub").textContent=`Seconds from ${E().ev} until gaze first landed on each area. 0.0 means already looking there.`;
   $("toAlarm").textContent=`Jump to ${E().ev}`;
   legend();initControls();resetHeat();prepAOIs();buildViews();S.t=S.from;drawAll();
@@ -1451,15 +1792,18 @@ function afterLoad(){
 /* =====================================================================
    ABOUT
    ===================================================================== */
-let aboutScen=2;
+let aboutScen=2,aboutRole="command";
+const ROLE_NOTE={command:"Master, Pilot and Officer of the Watch oversee everything: they detect the attack, verify it against independent sources, communicate and act. Nine dimensions, maximum 27.",helm:"The helmsman follows the Pilot or Master's orders: holds the course on rudder angle, rate of turn and the ship's head, keeps a visual lookout and reports steering concerns. Fewer dimensions, each built around that task. The first spoken report is scored from the transcript."};
 function renderAbout(){
   document.querySelectorAll("#aboutTabs button").forEach(b=>{b.classList.toggle("on",+b.dataset.s===aboutScen);b.onclick=()=>{aboutScen=+b.dataset.s;renderAbout();};});
-  $("aboutRubric").innerHTML=RUBRICS[aboutScen].map(r=>`<article class="rc"><div class="img" style="background-image:url(assets/about/${r.img}.jpg)"><span>${esc(r.phase)}</span></div><div class="t"><h4>${esc(r.name)}</h4><div class="top">Exemplary: <b>${esc(r.top)}</b></div><div class="why">${esc(r.why)} <span style="color:var(--faint)">(${esc(r.src)})</span></div></div></article>`).join("");
+  document.querySelectorAll("#aboutRole button").forEach(b=>{b.classList.toggle("on",b.dataset.r===aboutRole);b.onclick=()=>{aboutRole=b.dataset.r;renderAbout();};});
+  $("aboutRoleNote").textContent=ROLE_NOTE[aboutRole];
+  $("aboutRubric").innerHTML=RUBRICS[aboutRole][aboutScen].map(r=>`<article class="rc"><div class="img" style="background-image:url(assets/about/${r.img}.jpg)"><span>${esc(r.phase)}</span></div><div class="t"><h4>${esc(r.name)}</h4><div class="top">Exemplary: <b>${esc(r.top)}</b></div><div class="why">${esc(r.why)} <span style="color:var(--faint)">(${esc(r.src)})</span></div></div></article>`).join("");
 }
 
 /* boot */
 renderSlots();bindStatic();
-window.__cyber={S,slots,addFiles,runAnalysis,showPage};
+window.__cyber={S,slots,addFiles,runAnalysis,showPage,scoreRubric};
 }
 </script>
 </body>

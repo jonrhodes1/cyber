@@ -1,4 +1,6 @@
 *_processed.json
+*_transcript.json
+*_transcript.csv
 test_*.json
 *.csv
 *.mp4

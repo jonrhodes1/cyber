@@ -1,0 +1,27 @@
+{
+ "name": "small.en",
+ "files": {
+  "encoder": {
+   "parts": [
+    "encoder.0.bin",
+    "encoder.1.bin",
+    "encoder.2.bin",
+    "encoder.3.bin",
+    "encoder.4.bin"
+   ],
+   "bytes": 112442483
+  },
+  "decoder": {
+   "parts": [
+    "decoder.0.bin",
+    "decoder.1.bin",
+    "decoder.2.bin",
+    "decoder.3.bin",
+    "decoder.4.bin",
+    "decoder.5.bin"
+   ],
+   "bytes": 142988024
+  },
+  "tokens": "tokens.txt"
+ }
+}
