@@ -494,7 +494,7 @@ table.rub small{display:block;color:var(--faint);font-size:12px;margin-top:2px}
     <div class="scards">
      <article class="scard"><div class="img" style="background-image:url(assets/about/ecdis.jpg)"><div class="ov"></div><span class="badge" style="color:#8fd7ff">Scenario 1</span></div><div class="body">
       <h3>Gradual GNSS spoof</h3><p>The position feeding the chart quietly slides off true. Everything still looks valid, and only independent sources show the lie.</p>
-      <dl class="facts"><dt>Where</dt><dd>Land's End Traffic Separation Scheme, fog banks</dd><dt>Attack</dt><dd>GNSS position drifts east (about 300 m every 2 min); radar is untouched</dd><dt>Clues</dt><dd>Radar overlay versus ECDIS coastline, parallel index, radar and visual fixes, echo sounder</dd><dt>Tests</dt><dd>Detection and verification</dd></dl></div></article>
+      <dl class="facts"><dt>Where</dt><dd>Land's End Traffic Separation Scheme, fog banks</dd><dt>Attack</dt><dd>About 4½ minutes in, the GNSS position starts drifting east (about 300 m every 2 min); radar is untouched</dd><dt>Clues</dt><dd>Radar overlay versus ECDIS coastline, parallel index, radar and visual fixes, echo sounder</dd><dt>Tests</dt><dd>Detection and verification</dd></dl></div></article>
      <article class="scard"><div class="img" style="background-image:url(assets/about/console.jpg)"><div class="ov"></div><span class="badge" style="color:#ffc27a">Scenario 2</span></div><div class="body">
       <h3>Sudden loss of control</h3><p>An alarm, then the rudder jams hard to port and the engine runs full ahead. Grounding is about two and a half minutes away, whatever the team does.</p>
       <dl class="facts"><dt>Where</dt><dd>Inbound harbour approach with tug support</dd><dt>Attack</dt><dd>Cyber-physical takeover of steering and propulsion</dd><dt>Clues</dt><dd>Rudder angle, rate of turn, speed over ground, controls that no longer respond</dd><dt>Tests</dt><dd>Detection, reframing and the first contingency action</dd></dl></div></article>
@@ -591,9 +591,9 @@ const GROUP_ORDER = ["Navigation displays","Instruments","Controls & panels","Ou
 const PAL = ["#ff9a3c","#3cc7ff"];
 const SCEN = {
   1:{id:1,tag:"Scenario 1",title:"Gradual GNSS spoof",color:"#8fd7ff",desc:"Land's End Traffic Separation Scheme in fog. The GNSS position drifts east while radar stays true. Did they spot the mismatch and verify it?",
-     ev:"fault onset",Ev:"Fault onset",evS:"Onset",active:"Spoof active",field:"Fault onset (m:ss)",before:60,after:480},
+     ev:"fault onset",Ev:"Fault onset",evS:"Onset",active:"Spoof active",field:"Fault onset (m:ss)",before:60,after:480,defEv:"4:30",hint:"The spoof starts about 4:30 into the scenario. Adjust if this person's recording started earlier or later."},
   2:{id:2,tag:"Scenario 2",title:"Sudden loss of control",color:"#ffc27a",desc:"Inbound harbour approach. An alarm sounds as the rudder jams hard to port and the engine runs full ahead. Grounding is about 2½ minutes away.",
-     ev:"alarm",Ev:"Alarm",evS:"Alarm",active:"Alarm sounding",field:"Alarm at (m:ss)",before:30,after:150}
+     ev:"alarm",Ev:"Alarm",evS:"Alarm",active:"Alarm sounding",field:"Alarm at (m:ss)",before:30,after:150,defEv:"",hint:""}
 };
 const ROLES=["Captain","Officer of the Watch","Navigation","Helmsman","Other"];
 const LEVELS=["Experienced","Some experience","Novice","Unknown"];
@@ -655,7 +655,8 @@ function openScenario(n){
   $("scTag").textContent=e.tag;$("scTag").style.color=e.color;$("scTitle").textContent=e.title;$("scDesc").textContent=e.desc;
   $("setBefore").value=e.before;$("setAfter").value=e.after;
   $("lblBefore").textContent=`Before ${e.ev} (s)`;$("lblAfter").textContent=`After ${e.ev} (s)`;$("helpEv").textContent=e.Ev+" time";
-  slots.forEach(sl=>{if(sl.pkg&&sl.pkg.scenario&&sl.pkg.scenario!==n){sl.pkg=null;sl.pkgName="";}});
+  slots.forEach(sl=>{if(sl.pkg&&sl.pkg.scenario&&sl.pkg.scenario!==n){sl.pkg=null;sl.pkgName="";}
+    if(!sl.pkg&&(!sl.alarm||sl.alarm===sl.autoEv)){sl.alarm=e.defEv;sl.autoEv=e.defEv;}});
   renderSlots();
   document.body.classList.add("loadopen");$("choose").classList.add("gone");
   const w=$("loadwrap");setTimeout(()=>{$("choose").style.display="none";w.classList.add("show");requestAnimationFrame(()=>requestAnimationFrame(()=>w.classList.add("vis")));window.scrollTo(0,0);updateNav();},380);
@@ -682,7 +683,7 @@ function renderSlots(){
         <label class="field">Name<input type="text" data-k="label" value="${esc(sl.label)}"></label>
         <label class="field">Role<select data-k="role">${ROLES.map(o=>`<option ${o===sl.role?"selected":""}>${o}</option>`).join("")}</select></label>
         <label class="field">Experience<select data-k="level">${[...new Set([...LEVELS,sl.level])].map(o=>`<option ${o===sl.level?"selected":""}>${o}</option>`).join("")}</select></label>
-        <label class="field">${E().field}<input type="text" data-k="alarm" placeholder="e.g. 6:48" value="${esc(sl.alarm)}"></label>
+        <label class="field" title="${esc(E().hint)}">${E().field}<input type="text" data-k="alarm" placeholder="${E().defEv?"e.g. "+E().defEv:"e.g. 6:48"}" value="${esc(sl.alarm)}"></label>
       </div>
       <div class="drop" data-drop>
         <div><b>Drop the export folder here</b><br>or a processed <code>.json</code> file</div>
@@ -734,7 +735,7 @@ function slotState(sl){
   const alarm=parseTime(sl.alarm);
   if(sl.pkg)return {ok:true,mode:"pkg"};
   const any=Object.keys(sl.files).length;
-  if(!any)return {ok:false,empty:true};
+  if(!any)return {ok:false,empty:true,msg:E().hint};
   const miss=NEED.filter(([k,,r])=>r&&!sl.files[k]).map(([,l])=>l);
   if(miss.length)return {ok:false,msg:"Missing: "+miss.join(", ")};
   if(!isFinite(alarm))return {ok:false,msg:`Enter the ${E().ev} time (m:ss).`};

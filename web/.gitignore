@@ -1,0 +1,6 @@
+*_processed.json
+test_*.json
+*.csv
+*.mp4
+*.webm
+.DS_Store
